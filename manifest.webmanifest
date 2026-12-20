@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Agres FollowUp — AGRES.ID Semarang",
+  "short_name": "Agres FollowUp",
+  "description": "Kelola pelanggan dan jadwal follow-up AGRES.ID Semarang di perangkat ini.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
