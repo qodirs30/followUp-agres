@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/core.test.mjs tests/backup.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/backup.test.mjs tests/ai.test.mjs",
     "build": "node scripts/build.mjs"
   },
   "engines": { "node": ">=20" }

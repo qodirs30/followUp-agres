@@ -30,7 +30,7 @@ test("initial states are independent and contain new B2C & B2B presets", () => {
   const s2 = makeInitialState();
   s1.profile.salesName = "Mutated";
   assert.equal(s2.profile.salesName, "Qodir");
-  assert.equal(s1.templates.length, 7);
+  assert.equal(s1.templates.length, 9);
   assert.equal(
     s1.templates.some((t) => t.segment === "b2b" && t.stage === 3),
     true,

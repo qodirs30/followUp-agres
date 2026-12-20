@@ -323,7 +323,7 @@ async function renderCoach(ctx) {
         </div>
       </div>
       <form id="chat-form" class="chat-input-row">
-        <textarea id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
+        <textarea maxlength="4000" aria-label="Pertanyaan untuk AI Coach" id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
         <button type="submit" class="btn primary icon-btn" id="send-btn">${icon("send", 18)}</button>
       </form>
     </div>
@@ -341,7 +341,10 @@ async function renderCoach(ctx) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     const msg = input.value.trim();
-    if (!msg) return;
+    const send = form.querySelector('button');
+    if (!msg || send.disabled) return;
+    if (!navigator.onLine) return ctx.toast('AI Coach memerlukan koneksi internet.');
+    send.disabled = true;
 
     // Add user message
     const userDiv = document.createElement("div");
@@ -360,30 +363,17 @@ async function renderCoach(ctx) {
     history.scrollTop = history.scrollHeight;
 
     try {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" +
-          (import.meta.env?.VITE_GEMINI_KEY || ""),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text: `Kamu adalah Qodirs Marketing Coach, asisten profesional untuk tim sales laptop Agres.id. Fokus pada: Follow-up, Strategi Bisnis B2B/B2C, Perusahaan, Copywriting, dan Komunikasi Profesional. Gunakan gaya bahasa profesional namun suportif. User bertanya: ${msg}`,
-                  },
-                ],
-              },
-            ],
-          }),
-        },
-      );
+      const response = await fetch('/api/chat', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({message:msg}), signal:AbortSignal.timeout(57000)
+      });
       const data = await response.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, saya sedang tidak bisa berpikir jernih. Cek konfigurasi API Key di Vercel.";
-      aiDiv.querySelector(".bubble").textContent = text;
-    } catch (err) {
-      aiDiv.querySelector(".bubble").textContent = "Gagal terhubung ke AI. Pastikan VITE_GEMINI_KEY sudah disetel di environment variable.";
+      aiDiv.querySelector('.bubble').textContent = response.ok ? data.text : (data.error || 'AI Coach belum tersedia. Coba lagi nanti.');
+    } catch {
+      aiDiv.querySelector('.bubble').textContent = 'AI Coach tidak dapat dijangkau. Periksa koneksi dan coba lagi beberapa saat lagi.';
+    } finally {
+      send.disabled = false;
+      aiDiv.querySelector('.bubble').classList.remove('typing');
     }
     history.scrollTop = history.scrollHeight;
   };

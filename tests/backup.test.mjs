@@ -14,7 +14,7 @@ const example = () => ({
       purchaseDate: "2026-12-17",
       nextFollowUpDate: "2026-12-20",
       createdAt: "2026-12-17T03:00:00Z",
-      status: "pending",
+      status: "active",
       history: [],
     },
   ],
@@ -31,7 +31,7 @@ test("backup round-trip keeps profile, selected template and normalized contacts
 });
 test("invalid records fail validation before restore", () => {
   for (const mutate of [
-    (s) => (s.profile.cutoffHour = 24),
+    (s) => (s.profile.suggestedHour = 24),
     (s) => (s.customers[0].nextFollowUpDate = "2026-02-31"),
     (s) => s.customers.push({ ...s.customers[0] }),
     (s) => (s.customers[0].history = [{ date: "bad" }]),

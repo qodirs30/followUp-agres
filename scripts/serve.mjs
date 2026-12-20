@@ -3,6 +3,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { files } from "./files.mjs";
+import chat from '../api/chat.js';
 const port = Number(process.env.PORT || 4173);
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -19,6 +20,7 @@ http
     try {
       let name =
         new URL(req.url, "http://localhost").pathname.slice(1) || "index.html";
+      if (name === 'api/chat') return await chat(req,res);
       if (
         !["GET", "HEAD"].includes(req.method) ||
         (!files.includes(name) &&

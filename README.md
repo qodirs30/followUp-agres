@@ -1,6 +1,6 @@
 # Agres FollowUp
 
-Aplikasi kerja sales AGRES.ID Semarang untuk follow-up personal via WhatsApp. MVP ini menggunakan HTML, CSS dan JavaScript modules, tanpa dependensi runtime, login, analytics, atau API server. Font, logo dan ikon dilayani dari aplikasi sendiri.
+Aplikasi kerja sales AGRES.ID Semarang untuk follow-up personal via WhatsApp. MVP ini menggunakan HTML, CSS dan JavaScript modules, tanpa dependensi runtime, login atau analytics. Hanya AI Coach menggunakan API server; database customer tetap lokal. Font, logo dan ikon dilayani dari aplikasi sendiri.
 
 ## Jalankan
 
@@ -13,6 +13,14 @@ npm run dev
 ```
 
 Buka **http://localhost:4173**. Tidak perlu `npm install`. Port dapat diatur melalui variabel `PORT`. Gunakan server HTTP, bukan klik ganda `index.html`.
+
+## AI Coach: konfigurasi Google AI Studio
+
+1. Gunakan API key dari **proyek Free Tier tanpa billing aktif**. Periksa [harga](https://ai.google.dev/gemini-api/docs/pricing) dan [kuota proyek](https://aistudio.google.com/rate-limit). Kode aplikasi tidak dapat mengubah atau menjamin tier penagihan suatu key.
+2. Di Vercel → Project Settings → Environment Variables, simpan `GEMINI_API_KEY` sebagai secret server, lalu redeploy **repositori lengkap**, bukan hanya `dist/`. Hapus variabel client lama dan rotasi key lama jika sudah pernah dipublikasikan. Untuk lokal, pasang variabel itu di environment proses sebelum `npm run dev`.
+3. Buka **AI Coach**. Browser mengirim hanya pertanyaan yang diketik ke `POST /api/chat`; jangan masukkan data rahasia customer. Respons chat tidak di-cache oleh PWA. Tanpa key atau tanpa internet fitur lokal tetap bekerja.
+4. Urutan chat: `gemini-3.5-flash-lite` → `gemma-4-31b-it` → `gemini-4-hydrogen` → `gemini-3.8-flash`. Setiap model dicoba maksimal sekali. HTTP 429/500/503 atau timeout memicu jeda 1–2 detik sebelum pindah; model 404 dilewati. Kredensial ditolak atau pemblokiran konten menghentikan permintaan. Log server hanya menyebut model, status/kesuksesan dan nomor percobaan, tanpa isi chat atau key.
+5. Aplikasi tidak mempunyai fitur nota/OCR. Tidak ada gambar, database customer, atau lampiran yang otomatis dikirim ke Google. Fallback tidak menambah kuota dan tidak mengatasi limit bersama satu proyek. Untuk deployment publik, terapkan rate limit di Vercel Firewall pada `/api/chat` agar kuota tim tidak mudah dihabiskan pihak lain.
 
 ## Mulai memakai
 
