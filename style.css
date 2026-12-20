@@ -1099,3 +1099,27 @@ textarea {
     font-size: 18px;
   }
 }
+
+.coach-page { grid-template-columns: minmax(0, 1fr); }
+.coach-page .chat-history { min-height: 0; }
+.coach-page .bubble { min-width: 0; overflow-wrap: anywhere; }
+.coach-page .chat-input-row { align-items: flex-end; padding-bottom: 8px; }
+.coach-page textarea { min-width: 0; }
+.coach-page #send-btn { flex: 0 0 44px; height: 44px; }
+.coach-page #send-btn:disabled { opacity: .55; cursor: wait; }
+#coach-hint { margin: 0; padding: 0 16px 12px; font-size: 12px; color: #595959; }
+@media (max-width: 700px) {
+  body:has(.coach-page) #navigation a { min-width: 0; padding-inline: 2px; text-align: center; }
+  .workspace:has(.coach-page) { padding-top: 16px; }
+  .coach-page.mg-page {
+    gap: 12px;
+    height: max(310px, calc(100dvh - 148px - env(safe-area-inset-bottom)));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .coach-page .coach-container { height: 100%; max-height: none; }
+  .coach-page .chat-history { padding: 12px; }
+  .coach-page .chat-msg { max-width: 96%; gap: 8px; }
+  .coach-page .chat-input-row { padding: 10px 12px 6px; gap: 8px; }
+  .coach-page textarea { font-size: 16px; }
+  #coach-hint { padding: 0 12px 10px; }
+}

@@ -30,6 +30,12 @@ Buka **http://localhost:4173**. Tidak perlu `npm install`. Port dapat diatur mel
 4. Setelah cutoff, antrean tidak dihapus atau dimajukan tanggal aslinya: customer tetap diprioritaskan esok hari. Gunakan **Kirim Tetap** jika perlu. Semua hitungan harian menggunakan WIB meskipun perangkat di zona waktu lain.
 5. Di **Database**, cari nama/produk/nomor atau gunakan filter. Klik customer untuk mengedit, melihat riwayat, atau menghapus dengan konfirmasi.
 
+## Sales Projek atau Database Customer?
+
+**Sales Projek** adalah pipeline sebelum penjualan: catat perusahaan, PIC, tahap penawaran dan tanggal tindak lanjut tanpa membuat transaksi fiktif. **Database Customer** hanya untuk pembelian yang sudah terjadi, termasuk pembelian perusahaan. Hanya customer pembelian yang masuk antrean purnajual Hari Ini. Menutup projek sebagai menang tidak otomatis membuat transaksi; masukkan pembelian setelah detail produk dan tanggal benar-benar diketahui. Data lama tidak dipindahkan berdasarkan segmen saja. Backup JSON mencakup kedua daftar; CSV customer tetap khusus pembelian.
+
+Di **AI Coach**, tekan **Enter** untuk mengirim atau **Ctrl+Shift+Enter** untuk menambahkan baris tanpa mengirim.
+
 ## Data & privasi
 
 Database baru kosong, bukan data demo. Data disimpan dalam `localStorage` browser untuk origin yang sedang dipakai. Perangkat, profil browser, port dan domain berbeda tidak berbagi data. Gunakan perangkat tepercaya karena data lokal dan backup tidak terenkripsi. Mode privat atau menghapus data situs dapat menghilangkan database.

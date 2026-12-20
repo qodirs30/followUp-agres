@@ -4,6 +4,8 @@ export const files = [
   "app.js",
   "core.js",
   "manage.js",
+  "projects.js",
+  "projects.css",
   "manage.css",
   "icons.js",
   "manifest.webmanifest",

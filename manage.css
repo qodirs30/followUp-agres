@@ -391,6 +391,8 @@
   gap: 8px;
   margin-top: 16px;
 }
+.customer-template { display:grid; gap:5px; margin-top:12px; color:#525252; font-size:11px; }
+.customer-template select,.mg-field select { min-width:0; max-width:100%; border:1px solid #ddd; border-radius:7px; background:white; color:#252525; padding:8px; font-size:13px; }
 .mg-comp {
   font-weight: 400;
   color: var(--mg-muted);

@@ -77,6 +77,12 @@ export function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, (ch) => htmlEntities[ch]);
 }
 
+// Proposal outreach is pre-sale; never use its presets on purchase follow-ups.
+export const projectTemplateIds = new Set(['b2b-prospect', 'b2b-followup-proposal']);
+export function customerTemplates(state, customer) {
+  return state.templates.filter(t => !projectTemplateIds.has(t.id) && t.segment === customer.segment);
+}
+
 export function makeInitialState() {
   const templates = [
     {
@@ -152,8 +158,9 @@ export function makeInitialState() {
       suggestedMinute: 0,
     },
     customers: [],
+    projects: [],
     templates,
-    selectedTemplate: templates[0].id,
+    selectedTemplate: 'b2c-cek-kondisi',
     lastBackupAt: null,
   };
 }

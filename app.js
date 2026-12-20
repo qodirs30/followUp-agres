@@ -7,6 +7,7 @@ import {
   uid,
   esc,
   makeInitialState,
+  customerTemplates,
   getDaily,
   confirmContact,
 } from "./core.js";
@@ -130,9 +131,12 @@ const ctx = {
   uid,
 };
 
-const selected = () =>
-  state.templates.find((t) => t.id === state.selectedTemplate) ||
-  state.templates[0];
+const templateChoices = new Map();
+function selected(c) {
+  const options = customerTemplates(state,c);
+  const age = (Date.parse(c.nextFollowUpDate)-Date.parse(c.purchaseDate))/86400000;
+  return options.find(t=>t.id===templateChoices.get(c.id)) || options.find(t=>t.stage===age) || options.find(t=>t.id===state.selectedTemplate) || options[0];
+}
 
 const sugTime = () =>
   [state.profile.suggestedHour, state.profile.suggestedMinute]
@@ -160,7 +164,7 @@ function card(c, done, day) {
     (Date.parse(day) - Date.parse(c.nextFollowUpDate)) / 86400000,
   );
   const isHold = c.status === "issue_hold";
-  return `<article class="queue-card" data-id="${esc(c.id)}"><div class="person-row"><div class="person-icon">${icon("user-round", 20)}</div><div><h3>${esc(c.name)}</h3><div class="product">${icon("laptop", 15)} ${esc(c.product)}</div></div><span class="status-tag ${done ? "good" : isHold ? "late" : delay > 0 ? "late" : "due"}">${done ? "Sudah di-WA" : isHold ? "Hold: Kendala Unit" : delay > 0 ? `Terlambat ${delay} hari` : "Hari ini"}</span></div><div class="card-meta"><span>${icon("calendar-days", 14)} Beli <b class="mono">${esc(formatDate(c.purchaseDate))}</b></span>${c.company ? `<span class="note">${icon("building-2", 14)} ${esc(c.company)}</span>` : ""}${c.notes ? `<span class="note" title="${esc(c.notes)}">${icon("sticky-note", 14)} ${esc(c.notes)}</span>` : ""}</div>${done ? `<div class="done-line">${icon("check-check", 15)} ${c.status === "done" ? "Follow-up selesai" : `Follow-up berikutnya: ${esc(formatDate(c.nextFollowUpDate))}`}</div>` : `<div class="card-actions"><button class="btn primary" data-action="wa">${icon("message-circle", 16)} Kirim WA</button><button class="btn secondary" data-action="preview" aria-label="Preview pesan untuk ${esc(c.name)}">${icon("eye", 16)} <span>Preview</span></button><button class="btn secondary" data-action="mark" title="Tandai selesai hari ini" aria-label="Tandai selesai hari ini untuk ${esc(c.name)}">${icon("check", 17)}</button></div>`}</article>`;
+  return `<article class="queue-card" data-id="${esc(c.id)}"><div class="person-row"><div class="person-icon">${icon("user-round", 20)}</div><div><h3>${esc(c.name)}</h3><div class="product">${icon("laptop", 15)} ${esc(c.product)}</div></div><span class="status-tag ${done ? "good" : isHold ? "late" : delay > 0 ? "late" : "due"}">${done ? "Sudah di-WA" : isHold ? "Hold: Kendala Unit" : delay > 0 ? `Terlambat ${delay} hari` : "Hari ini"}</span></div><div class="card-meta"><span>${icon("calendar-days", 14)} Beli <b class="mono">${esc(formatDate(c.purchaseDate))}</b></span>${c.company ? `<span class="note">${icon("building-2", 14)} ${esc(c.company)}</span>` : ""}${c.notes ? `<span class="note" title="${esc(c.notes)}">${icon("sticky-note", 14)} ${esc(c.notes)}</span>` : ""}</div>${done ? `<div class="done-line">${icon("check-check", 15)} ${c.status === "done" ? "Follow-up selesai" : `Follow-up berikutnya: ${esc(formatDate(c.nextFollowUpDate))}`}</div>` : `<label class="customer-template">${c.segment === 'b2b' ? 'Korporasi' : 'Retail'} · Template pesan<select data-template-choice aria-label="Template untuk ${esc(c.name)}">${customerTemplates(state,c).map(t=>`<option value="${esc(t.id)}" ${selected(c)?.id===t.id?'selected':''}>${esc(t.title)}</option>`).join('') || '<option>Tambahkan template segmen ini di Pengaturan</option>'}</select></label><div class="card-actions"><button class="btn primary" data-action="wa">${icon("message-circle", 16)} Kirim WA</button><button class="btn secondary" data-action="preview" aria-label="Preview pesan untuk ${esc(c.name)}">${icon("eye", 16)} <span>Preview</span></button><button class="btn secondary" data-action="mark" title="Tandai selesai hari ini" aria-label="Tandai selesai hari ini untuk ${esc(c.name)}">${icon("check", 17)}</button></div>`}</article>`;
 }
 
 function renderToday() {
@@ -175,7 +179,7 @@ function renderToday() {
 <section class="welcome"><div><h1>Halo, ${esc(state.profile.salesName)}<span class="green-dot">.</span></h1><p>Antrean follow-up retail dan korporasi hari ini.</p></div><button class="btn primary add-main" data-add>${icon("plus", 18)} Tambah Customer</button></section>
 <section class="stats" aria-label="Ringkasan hari ini"><article class="progress-panel"><div class="progress-heading">${icon("goal", 19)}<span>Target Harian</span><span class="percent mono">${pct}%</span></div><div class="progress-number"><strong class="mono">${done.length}</strong><span class="mono">/ ${esc(String(target))}</span><small>customer</small></div><div class="rail" role="progressbar" aria-label="Target harian tercapai" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></article>${metric("Dalam Antrean", queue.length, "inbox", "mint", "Menunggu follow-up")}${metric("Lewat Jadwal", queue.filter((c) => c.nextFollowUpDate < day).length, "history", "sand", "Perlu diprioritaskan")}</section>
 <div class="window-bar"><span class="window-badge"><i></i>Waktu Anjuran</span><span>Waktu ideal follow-up: <b class="mono">${sugTime()} WIB</b>.</span>${icon("info", 15)}</div>
-<section class="queue-section"><div class="queue-heading"><div class="queue-title"><span class="heading-icon">${icon("list-checks", 21)}</span><h2>Antrean Follow-up</h2></div><label class="template-picker">${icon("message-square-text", 15)}<select aria-label="Template pesan WhatsApp">${state.templates.map((t) => `<option value="${esc(t.id)}" ${selected().id === t.id ? "selected" : ""}>${esc(t.title)}</option>`).join("")}</select>${icon("chevron-down", 14)}</label></div>
+<section class="queue-section"><div class="queue-heading"><div class="queue-title"><span class="heading-icon">${icon("list-checks", 21)}</span><h2>Antrean Follow-up</h2></div><small class="subtext">Purnajual · B2C & B2B</small></div>
 <div class="queue-panel panel"><div class="queue-tabs" role="group" aria-label="Tampilkan antrean"><button data-view="queue" class="${isDone ? "" : "chosen"}" aria-pressed="${!isDone}">${icon("layers", 15)} Perlu dihubungi <b>${queue.length}</b></button><button data-view="done" class="${isDone ? "chosen" : ""}" aria-pressed="${isDone}">${icon("circle-check", 15)} Sudah di-WA <b>${done.length}</b></button></div>${reached || !items.length ? `<div class="empty-state">${illustration}<h3>${reached ? "Target hari ini tercapai!" : isDone ? "Belum ada follow-up tercatat" : "Belum ada antrean hari ini"}</h3><p>${reached ? "Sisa customer bisa dilanjutkan besok." : isDone ? "Customer yang sudah dikonfirmasi akan muncul di sini." : state.customers.length ? "Customer akan muncul di sini saat jadwal follow-up tiba." : "Tambahkan customer pertama Anda untuk mulai menjadwalkan follow-up."}</p>${reached && queue.length ? `<button class="btn secondary" id="continue">Lihat sisa antrean ${icon("arrow-right", 15)}</button>` : !isDone && !reached ? `<button class="btn secondary" data-add>${icon("plus", 16)} Tambah Customer</button>` : ""}</div>` : `<div class="cards">${items.map((c) => card(c, isDone, day)).join("")}</div>`}</div></section>`;
   root.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => openCustomer(ctx)));
   root.querySelectorAll("[data-view]").forEach(
@@ -185,10 +189,7 @@ function renderToday() {
         renderToday();
       }),
   );
-  root.querySelector(".template-picker select").onchange = (e) => {
-    state.selectedTemplate = e.target.value;
-    save();
-  };
+  root.querySelectorAll('[data-template-choice]').forEach(el=>el.onchange=()=>templateChoices.set(el.closest('[data-id]').dataset.id,el.value));
   if ($("#continue"))
     $("#continue").onclick = () => {
       showExtra = true;
@@ -200,6 +201,7 @@ function renderToday() {
         const c = state.customers.find(
           (c) => c.id === b.closest("[data-id]").dataset.id,
         );
+        if (!selected(c)) return toast('Tambahkan template untuk segmen customer ini di Pengaturan.');
         const a = b.dataset.action;
         if (a === "preview") preview(c);
         else if (a === "wa") launchWA(c);
@@ -211,13 +213,13 @@ function renderToday() {
 function preview(c) {
   const s = modal(
     "Preview pesan",
-    `<div class="recipient">${icon("message-circle", 18)} <div><b>${esc(c.name)}</b><small class="mono">+${esc(c.phone)}</small></div></div><div class="preview-text">${esc(renderTemplate(selected().body, c, state.profile))}</div><button class="btn primary wide" id="launch">${icon("message-circle", 16)} Kirim WA</button>`,
+    `<div class="recipient">${icon("message-circle", 18)} <div><b>${esc(c.name)}</b><small class="mono">+${esc(c.phone)}</small></div></div><div class="preview-text">${esc(renderTemplate(selected(c).body, c, state.profile))}</div><button class="btn primary wide" id="launch">${icon("message-circle", 16)} Kirim WA</button>`,
   );
   s.querySelector("#launch").onclick = () => launchWA(c);
 }
 
 function launchWA(c) {
-  const msg = renderTemplate(selected().body, c, state.profile);
+  const msg = renderTemplate(selected(c).body, c, state.profile);
   window.open(
     `https://wa.me/${c.phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`,
     "_blank",
@@ -227,7 +229,7 @@ function launchWA(c) {
 }
 
 function confirmation(c) {
-  const t = selected();
+  const t = selected(c);
   const stages =
     c.segment === "b2b" ? [30, 90, null] : [14, 30, 180, null];
   const s = modal(
@@ -277,37 +279,11 @@ function render() {
   else renderToday();
 }
 
-function renderProject(ctx) {
-  const { root, icon } = ctx;
-  root.innerHTML = `<div class="mg-page">
-    <header class="mg-head">
-      <div>
-        <div class="eyebrow">B2B EXPANSION</div>
-        <h1 class="page-heading">Sales Projek</h1>
-        <p>Cari client korporasi, kirim proposal, dan kelola prospek B2B.</p>
-      </div>
-      <button class="btn primary" id="add-prospect">${icon("plus", 17)} Tambah Prospek</button>
-    </header>
-    <div class="project-board">
-      <div class="panel project-info">
-        <h3>${icon("info", 18)} Strategi Prospek B2B</h3>
-        <p>Gunakan Database untuk menyimpan kontak PIC Procurement. Di sini Anda bisa memantau pipeline pengajuan proposal hingga closing project besar.</p>
-      </div>
-      <div class="empty-state">
-        <div class="folder-art">${icon("briefcase", 48)}</div>
-        <h3>Fitur Sales Projek Segera Hadir</h3>
-        <p>Ruangan khusus untuk manajemen pipeline proposal B2B, tracking email, dan pengingat silaturahmi kantor client.</p>
-        <button class="btn secondary" id="to-db">Gunakan Database Customer ${icon("arrow-right", 15)}</button>
-      </div>
-    </div>
-  </div>`;
-  root.querySelector("#add-prospect").onclick = () => openCustomer(ctx);
-  root.querySelector("#to-db").onclick = () => (location.hash = "database");
-}
+import { renderProject } from './projects.js';
 
 async function renderCoach(ctx) {
-  const { root, icon, esc, state } = ctx;
-  root.innerHTML = `<div class="mg-page">
+  const { root, icon } = ctx;
+  root.innerHTML = `<div class="mg-page coach-page">
     <header class="mg-head">
       <div>
         <div class="eyebrow">MARKETING COACH</div>
@@ -316,16 +292,17 @@ async function renderCoach(ctx) {
       </div>
     </header>
     <div class="coach-container panel">
-      <div id="chat-history" class="chat-history">
+      <div id="chat-history" class="chat-history" role="log" aria-label="Percakapan dengan AI Coach" aria-relevant="additions text" tabindex="0">
         <div class="chat-msg ai">
           <div class="avatar">${icon("sparkles", 16)}</div>
           <div class="bubble">Halo! Saya Qodirs AI Coach. Ada yang bisa saya bantu soal strategi bisnis, follow-up, atau bikin template pesan yang lebih profesional hari ini?</div>
         </div>
       </div>
       <form id="chat-form" class="chat-input-row">
-        <textarea maxlength="4000" aria-label="Pertanyaan untuk AI Coach" id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
-        <button type="submit" class="btn primary icon-btn" id="send-btn">${icon("send", 18)}</button>
+        <textarea maxlength="4000" aria-label="Pertanyaan untuk AI Coach" aria-describedby="coach-hint" enterkeyhint="send" id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
+        <button type="submit" class="btn primary icon-btn" id="send-btn" aria-label="Kirim pesan" title="Kirim pesan">${icon("send", 18)}</button>
       </form>
+      <p id="coach-hint">Enter untuk kirim · Ctrl + Shift + Enter untuk baris baru.</p>
     </div>
   </div>`;
 
@@ -338,6 +315,33 @@ async function renderCoach(ctx) {
     input.style.height = input.scrollHeight + "px";
   };
 
+  input.onkeydown = (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    if (e.repeat) { e.preventDefault(); return; }
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (input.value.length - (input.selectionEnd - input.selectionStart) < input.maxLength) {
+        input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
+        input.oninput();
+      }
+    } else if (!e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      if (input.value.trim()) form.requestSubmit();
+    }
+  };
+
+  function formatReply(bubble, text) {
+    bubble.replaceChildren();
+    let start = 0;
+    for (const match of text.matchAll(/(\*\*|\*)([^*\n]+?)\1/g)) {
+      const emphasis = document.createElement(match[1] === '**' ? 'strong' : 'em');
+      emphasis.textContent = match[2];
+      bubble.append(text.slice(start, match.index), emphasis);
+      start = match.index + match[0].length;
+    }
+    bubble.append(text.slice(start));
+  }
+
   form.onsubmit = async (e) => {
     e.preventDefault();
     const msg = input.value.trim();
@@ -349,7 +353,10 @@ async function renderCoach(ctx) {
     // Add user message
     const userDiv = document.createElement("div");
     userDiv.className = "chat-msg user";
-    userDiv.innerHTML = `<div class="bubble">${esc(msg)}</div>`;
+    const userBubble = document.createElement('div');
+    userBubble.className = 'bubble';
+    userBubble.textContent = msg;
+    userDiv.append(userBubble);
     history.appendChild(userDiv);
     input.value = "";
     input.style.height = "auto";
@@ -368,7 +375,12 @@ async function renderCoach(ctx) {
         body: JSON.stringify({message:msg}), signal:AbortSignal.timeout(57000)
       });
       const data = await response.json();
-      aiDiv.querySelector('.bubble').textContent = response.ok ? data.text : (data.error || 'AI Coach belum tersedia. Coba lagi nanti.');
+      const bubble = aiDiv.querySelector('.bubble');
+      if (response.ok && typeof data?.text === 'string' && data.text.trim()) {
+        formatReply(bubble, data.text);
+      } else {
+        bubble.textContent = (typeof data?.error === 'string' && data.error) || 'AI Coach belum tersedia. Coba lagi nanti.';
+      }
     } catch {
       aiDiv.querySelector('.bubble').textContent = 'AI Coach tidak dapat dijangkau. Periksa koneksi dan coba lagi beberapa saat lagi.';
     } finally {

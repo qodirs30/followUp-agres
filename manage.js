@@ -94,7 +94,7 @@ export function renderDatabase(ctx) {
   const { root, state, icon, esc } = ctx;
   const view = dbViews.get(root) || { query: "", status: "all" };
   dbViews.set(root, view);
-  root.innerHTML = `<div class="mg-page">${heading("MANAJEMEN CUSTOMER", "Database Customer", "Kelola pelanggan retail B2C dan korporasi B2B.", `<button type="button" class="btn primary mg-add" data-add>${icon("plus", 17)} Tambah Customer</button>`)}
+  root.innerHTML = `<div class="mg-page">${heading("MANAJEMEN CUSTOMER", "Database Customer", "Pelanggan yang sudah membeli, baik perorangan maupun perusahaan. Belum ada transaksi? Catat di Sales Projek.", `<button type="button" class="btn primary mg-add" data-add>${icon("plus", 17)} Tambah Customer</button>`)}
     <section class="panel mg-db"><div class="mg-tools"><label class="mg-search">${icon("search", 18)}<input type="search" aria-label="Cari customer" placeholder="Cari nama, perusahaan, nomor WA, atau tipe laptop..." value="${esc(view.query)}"></label>
     <div class="mg-filters" aria-label="Filter status">${Object.entries({ all: "Semua", active: "Aktif", issue_hold: "Hold Kendala", done: "Selesai" })
       .map(
@@ -111,12 +111,8 @@ export function renderDatabase(ctx) {
       : "";
     const today = ctx.today();
     const rows = state.customers.filter((c) => {
-      const st = statusOf(c, today);
-      const matchesStatus =
-        view.status === "all" ||
-        (view.status === "active" && st === "active") ||
-        (view.status === "issue_hold" && c.status === "issue_hold") ||
-        (view.status === "done" && (c.status === "done" || st === "contacted_today"));
+      // Contacted today is an activity, not a closed customer lifecycle.
+      const matchesStatus = view.status === 'all' || c.status === view.status;
       const matchesQuery =
         [c.name, c.company, c.product, c.phone].some((v) =>
           v?.toLocaleLowerCase("id-ID").includes(query),
@@ -289,7 +285,7 @@ function editTemplate(ctx, template = null) {
   const { esc, state } = ctx;
   const box = ctx.modal(
     template ? "Edit template" : "Tambah template",
-    `<form class="mg-form">${field("Segmen", `<select name="segment"><option value="b2c" ${template?.segment === "b2b" ? "" : "selected"}>B2C Retail</option><option value="b2b" ${template?.segment === "b2b" ? "selected" : "selected"}>B2B Korporasi</option></select>`)}
+    `<form class="mg-form">${field("Segmen", `<select name="segment"><option value="b2c" ${template?.segment === "b2b" ? "" : "selected"}>B2C Retail</option><option value="b2b" ${template?.segment === "b2b" ? "selected" : ""}>B2B Korporasi</option></select>`)}
     ${field("Tahap hari", `<input type="number" name="stage" min="1" max="999" value="${template?.stage || 3}" required>`)}
     ${field("Judul template", input(ctx, "title", template?.title, 'required maxlength="180" placeholder="Misalnya: B2C Cek Kondisi (H+3)"'))}
     ${field("Isi pesan", `<textarea name="body" required rows="5" maxlength="16000" placeholder="Halo Kak {nama}...">${esc(template?.body || "")}</textarea>`)}<div class="mg-var-list" aria-label="Sisipkan variabel">${vars.map((v) => `<button type="button" data-var="${v}" title="Sisipkan {${v}}">{${v}}</button>`).join("")}</div>
@@ -487,7 +483,16 @@ export function parseBackup(raw) {
     return record;
   });
   const lastBackupAt = raw.lastBackupAt !== undefined ? stamp(raw.lastBackupAt, "waktu backup terakhir") : null;
-  return { profile, templates, customers, selectedTemplate, lastBackupAt };
+  // Older backups contain purchases only. A B2B purchase is not a sales lead.
+  const projectIds = new Set();
+  const projects = array(raw.projects === undefined ? [] : raw.projects, "prospek projek", 100000).map(item => {
+    const v = object(item, "prospek");
+    if (!["prospek", "proposal", "negosiasi", "menang", "gagal"].includes(v.stage)) fail("tahap prospek");
+    return { id: distinct(projectIds, v.id, "ID prospek"), company: text(v.company, "perusahaan prospek", 300),
+      name: text(v.name ?? '', "PIC prospek", 200, true), stage: v.stage,
+      notes: text(v.notes ?? '', "catatan prospek", 10000, true), nextDate: v.nextDate ? date(v.nextDate, "jadwal prospek") : '' };
+  });
+  return { profile, templates, customers, projects, selectedTemplate, lastBackupAt };
 }
 
 export function renderSettings(ctx) {
@@ -550,7 +555,7 @@ export function renderSettings(ctx) {
     ctx.save();
     download(
       JSON.stringify(
-        { version: 2, profile, templates, customers, selectedTemplate, lastBackupAt: nowISO },
+        { version: 3, profile, templates, customers, projects:state.projects, selectedTemplate, lastBackupAt: nowISO },
         null,
         2,
       ),
@@ -580,7 +585,7 @@ export function renderSettings(ctx) {
       if (!fileInput.isConnected) return;
       const box = ctx.modal(
         "Pulihkan backup?",
-        `<div class="mg-form"><p class="mg-copy">Backup berisi <strong>${restored.customers.length} customer</strong> dan <strong>${restored.templates.length} template</strong>. Profil, template, dan seluruh data customer saat ini akan diganti.</p><p class="mg-copy">Export JSON terlebih dahulu jika ingin menyimpan data saat ini.</p><div class="mg-actions"><button type="button" class="btn secondary" data-cancel>Batal</button><button type="button" class="btn primary" data-restore>Pulihkan backup</button></div></div>`,
+        `<div class="mg-form"><p class="mg-copy">Backup berisi <strong>${restored.customers.length} customer</strong> , <strong>${restored.projects.length} prospek projek</strong>, dan <strong>${restored.templates.length} template</strong>. Seluruh data saat ini, termasuk pipeline projek, akan diganti.</p><p class="mg-copy">Export JSON terlebih dahulu jika ingin menyimpan data saat ini.</p><div class="mg-actions"><button type="button" class="btn secondary" data-cancel>Batal</button><button type="button" class="btn primary" data-restore>Pulihkan backup</button></div></div>`,
       );
       box.querySelector("[data-cancel]").onclick = () => ctx.close();
       box.querySelector("[data-restore]").onclick = () =>

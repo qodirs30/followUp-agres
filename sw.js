@@ -1,5 +1,5 @@
 // Bump RELEASE for every deployment that changes any shell resource. Deploy sw.js last.
-const RELEASE = "2.0-coach-router";
+const RELEASE = "2.1-project-pipeline";
 const SCOPE = self.registration.scope;
 const PREFIX = `agres-followup:${SCOPE}:shell:`;
 const CACHE = `${PREFIX}${RELEASE}`;
@@ -10,6 +10,8 @@ const shell = new Set(
     "index.html",
     "app.js",
     "manage.js",
+    "projects.js",
+    "projects.css",
     "style.css",
     "manage.css",
     "core.js",

@@ -1,0 +1,44 @@
+.pj-filter {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--mg-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mg-ink);
+  font: inherit;
+}
+.pj-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+.pj-row + .pj-row { border-top: 1px solid var(--mg-line); }
+.pj-detail { min-width: 0; overflow-wrap: anywhere; }
+.pj-detail h2 { margin: 6px 0 0; font-size: 1.04rem; }
+.pj-detail p { margin: 5px 0 0; font-size: .88rem; }
+.pj-notes { white-space: pre-wrap; color: var(--mg-muted); }
+.pj-stage {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-weight: 650;
+  font-size: .75rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+.pj-stage[data-stage="proposal"] { background: #eff6ff; color: #1e40af; }
+.pj-stage[data-stage="negosiasi"] { background: #fffbeb; color: #854d0e; }
+.pj-stage[data-stage="menang"] { background: #ecfdf5; color: #065f46; }
+.pj-stage[data-stage="gagal"] { background: #fef2f2; color: #991b1b; }
+.pj-follow { flex-shrink: 0; display: grid; justify-items: end; gap: 10px; }
+.pj-date, .pj-buttons { display: flex; align-items: center; gap: 7px; }
+.pj-date { color: var(--mg-muted); font-size: .85rem; }
+.pj-due { color: #991b1b; }
+.pj-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+@media (max-width: 600px) {
+  .pj-row { flex-direction: column; align-items: start; padding: 16px; }
+  .pj-follow { justify-items: start; }
+  .pj-fields { grid-template-columns: minmax(0,1fr); }
+}

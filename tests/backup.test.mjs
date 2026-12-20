@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeInitialState } from "../core.js";
+import { makeInitialState, getDaily, customerTemplates } from "../core.js";
 import { parseBackup } from "../manage.js";
 
 const example = () => ({
@@ -28,6 +28,22 @@ test("backup round-trip keeps profile, selected template and normalized contacts
   assert.equal(restored.selectedTemplate, state.selectedTemplate);
   assert.deepEqual(restored.profile, state.profile);
   assert.deepEqual(parseBackup(restored), restored);
+});
+test('projects survive backup, stay outside after-sales and legacy B2B customers remain purchases', () => {
+  const state = example(); state.customers[0].segment = 'b2b';
+  delete state.projects;
+  const old = parseBackup(state);
+  assert.deepEqual(old.projects, []); assert.equal(old.customers[0].segment,'b2b');
+  const p = {id:'p1',company:'Instansi uji',name:'PIC',stage:'proposal',notes:'Kirim penawaran',nextDate:'2026-12-20'};
+  old.projects = [p];
+  const restored = parseBackup(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(restored.projects,[p]);
+  assert.deepEqual(getDaily(restored,new Date('2026-12-20T01:00:00Z')).queue.map(c=>c.id),['contoh']);
+  for(const segment of ['b2c','b2b']) {
+    const choices = customerTemplates(restored,{segment});
+    assert.ok(choices.length); assert.ok(choices.every(t=>t.segment===segment && !['b2b-prospect','b2b-followup-proposal'].includes(t.id)));
+  }
+  assert.throws(()=>parseBackup({...old,projects:[{...p,stage:'unknown'}]}));
 });
 test("invalid records fail validation before restore", () => {
   for (const mutate of [
