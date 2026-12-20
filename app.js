@@ -164,7 +164,7 @@ function card(c, done, day) {
     (Date.parse(day) - Date.parse(c.nextFollowUpDate)) / 86400000,
   );
   const isHold = c.status === "issue_hold";
-  return `<article class="queue-card" data-id="${esc(c.id)}"><div class="person-row"><div class="person-icon">${icon("user-round", 20)}</div><div><h3>${esc(c.name)}</h3><div class="product">${icon("laptop", 15)} ${esc(c.product)}</div></div><span class="status-tag ${done ? "good" : isHold ? "late" : delay > 0 ? "late" : "due"}">${done ? "Sudah di-WA" : isHold ? "Hold: Kendala Unit" : delay > 0 ? `Terlambat ${delay} hari` : "Hari ini"}</span></div><div class="card-meta"><span>${icon("calendar-days", 14)} Beli <b class="mono">${esc(formatDate(c.purchaseDate))}</b></span>${c.company ? `<span class="note">${icon("building-2", 14)} ${esc(c.company)}</span>` : ""}${c.notes ? `<span class="note" title="${esc(c.notes)}">${icon("sticky-note", 14)} ${esc(c.notes)}</span>` : ""}</div>${done ? `<div class="done-line">${icon("check-check", 15)} ${c.status === "done" ? "Follow-up selesai" : `Follow-up berikutnya: ${esc(formatDate(c.nextFollowUpDate))}`}</div>` : `<label class="customer-template">${c.segment === 'b2b' ? 'Korporasi' : 'Retail'} · Template pesan<select data-template-choice aria-label="Template untuk ${esc(c.name)}">${customerTemplates(state,c).map(t=>`<option value="${esc(t.id)}" ${selected(c)?.id===t.id?'selected':''}>${esc(t.title)}</option>`).join('') || '<option>Tambahkan template segmen ini di Pengaturan</option>'}</select></label><div class="card-actions"><button class="btn primary" data-action="wa">${icon("message-circle", 16)} Kirim WA</button><button class="btn secondary" data-action="preview" aria-label="Preview pesan untuk ${esc(c.name)}">${icon("eye", 16)} <span>Preview</span></button><button class="btn secondary" data-action="mark" title="Tandai selesai hari ini" aria-label="Tandai selesai hari ini untuk ${esc(c.name)}">${icon("check", 17)}</button></div>`}</article>`;
+  return `<article class="queue-card" data-id="${esc(c.id)}"><div class="person-row"><div class="person-icon">${icon("user-round", 20)}</div><div><h3>${esc(c.name)}</h3><div class="product">${icon("laptop", 15)} ${esc(c.product)}</div></div><span class="status-tag ${done ? "good" : isHold ? "late" : delay > 0 ? "late" : "due"}">${done ? "Sudah di-WA" : isHold ? "Hold: Kendala Unit" : delay > 0 ? `Terlambat ${delay} hari` : "Hari ini"}</span></div><div class="card-meta"><span>${icon("calendar-days", 14)} Beli <b class="mono">${esc(formatDate(c.purchaseDate))}</b></span>${c.company ? `<span class="note">${icon("building-2", 14)} ${esc(c.company)}</span>` : ""}${c.notes ? `<span class="note" title="${esc(c.notes)}">${icon("sticky-note", 14)} ${esc(c.notes)}</span>` : ""}</div>${done ? `<div class="done-line">${icon("check-check", 15)} ${c.status === "done" ? "Follow-up selesai" : `Follow-up berikutnya: ${esc(formatDate(c.nextFollowUpDate))}`}</div>` : `<label class="customer-template">${c.segment === 'b2b' ? 'Korporasi' : 'Retail'} · Template pesan<select data-template-choice aria-label="Template untuk ${esc(c.name)}">${customerTemplates(state,c).map(t=>`<option value="${esc(t.id)}" ${selected(c)?.id===t.id?'selected':''}>${esc(t.title)}</option>`).join('') || '<option>Tambahkan template segmen ini di Pengaturan</option>'}</select></label><div class="card-actions"><button class="btn primary" data-action="wa"><img src="./assets/whatsapp.png" alt="" width="20" height="20"> Kirim WA</button><button class="btn secondary" data-action="preview" aria-label="Preview pesan untuk ${esc(c.name)}">${icon("eye", 16)} <span>Preview</span></button><button class="btn secondary" data-action="mark" title="Tandai selesai hari ini" aria-label="Tandai selesai hari ini untuk ${esc(c.name)}">${icon("check", 17)}</button></div>`}</article>`;
 }
 
 function renderToday() {
@@ -213,7 +213,7 @@ function renderToday() {
 function preview(c) {
   const s = modal(
     "Preview pesan",
-    `<div class="recipient">${icon("message-circle", 18)} <div><b>${esc(c.name)}</b><small class="mono">+${esc(c.phone)}</small></div></div><div class="preview-text">${esc(renderTemplate(selected(c).body, c, state.profile))}</div><button class="btn primary wide" id="launch">${icon("message-circle", 16)} Kirim WA</button>`,
+    `<div class="recipient"><img src="./assets/whatsapp.png" alt="WhatsApp" width="24" height="24"> <div><b>${esc(c.name)}</b><small class="mono">+${esc(c.phone)}</small></div></div><div class="preview-text">${esc(renderTemplate(selected(c).body, c, state.profile))}</div><button class="btn primary wide" id="launch"><img src="./assets/whatsapp.png" alt="" width="20" height="20"> Kirim WA</button>`,
   );
   s.querySelector("#launch").onclick = () => launchWA(c);
 }
@@ -330,16 +330,79 @@ async function renderCoach(ctx) {
     }
   };
 
+  const clock = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit'});
+  function stamp(bubble) {
+    const now = new Date();
+    const time = document.createElement('time');
+    time.dateTime = now.toISOString();
+    time.textContent = clock.format(now);
+    bubble.append(time);
+  }
+  stamp(history.querySelector('.bubble'));
+
   function formatReply(bubble, text) {
-    bubble.replaceChildren();
-    let start = 0;
-    for (const match of text.matchAll(/(\*\*|\*)([^*\n]+?)\1/g)) {
-      const emphasis = document.createElement(match[1] === '**' ? 'strong' : 'em');
-      emphasis.textContent = match[2];
-      bubble.append(text.slice(start, match.index), emphasis);
-      start = match.index + match[0].length;
+    // Treat markup as text tokens: never parse a response as browser HTML or copy attributes.
+    let listMarker = '- ';
+    const lines = text.replace(/\r\n?/g, '\n')
+      .replace(/<!--[^]*?-->|<(script|style)\b[^>]*>[^]*?<\/\1\s*>/gi, '')
+      .replace(/<(\/?)([a-z][\w:-]*)(?:\s+(?:[^'"<>]|"[^"]*"|'[^']*')*?)?\s*\/?>/gi, (_, end, name) => {
+        const tag = name.toLowerCase();
+        if (tag === 'strong' || tag === 'b') return '**';
+        if (tag === 'em' || tag === 'i') return '*';
+        if (/^h[1-6]$/.test(tag)) return end ? '\n' : '\n## ';
+        if (tag === 'ul' || tag === 'ol') { listMarker = tag === 'ol' ? '1. ' : '- '; return '\n'; }
+        if (tag === 'li') return end ? '' : '\n' + listMarker;
+        if (/^(br|div|p|blockquote|hr)$/.test(tag)) return '\n';
+        if (/^(a|span|img|input|button|iframe|svg|path|code|pre|html|body|table|tbody|tr|td|th|u|font|small|section|article|script|style)$/.test(tag)) return '';
+        return _; // Unknown tag-like text may be a comparison (e.g. x<y and z>w).
+      }).split('\n');
+
+    function inline(node, line) {
+      let start = 0;
+      const marks = /\*\*([^*\n]+)\*\*|(?<!\w)__([^_\n]+)__(?!\w)|\*([^*\n]+)\*|(?<!\w)_([^_\n]+)_(?!\w)/g;
+      for (const match of line.matchAll(marks)) {
+        const emphasis = document.createElement(match[1] || match[2] ? 'strong' : 'em');
+        emphasis.textContent = match[1] || match[2] || match[3] || match[4];
+        node.append(line.slice(start, match.index), emphasis);
+        start = match.index + match[0].length;
+      }
+      // Drop a stranded closing emphasis mark, but keep multiplication (2 * 3).
+      node.append(line.slice(start).replace(/(\p{L})\*{1,2}(?=\s|[.,!?;:]|$)/gu, '$1'));
     }
-    bubble.append(text.slice(start));
+
+    const content = document.createDocumentFragment();
+    let list, paragraph;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { list = paragraph = null; continue; }
+      const item = line.match(/^(?:([-+*•])|(\d{1,9})[.)])\s+(.+)$/);
+      if (item) {
+        const type = item[1] ? 'ul' : 'ol';
+        if (list?.localName !== type) {
+          list = document.createElement(type);
+          if (item[2]) list.start = Number(item[2]);
+          content.append(list);
+        }
+        const li = document.createElement('li');
+        inline(li, item[3]);
+        list.append(li);
+        paragraph = null;
+      } else {
+        list = null;
+        const heading = line.match(/^#{1,6}\s+(.+?)\s*#*$/);
+        if (heading) {
+          const h = document.createElement('h3');
+          inline(h, heading[1]);
+          content.append(h);
+          paragraph = null;
+        } else {
+          if (!paragraph) { paragraph = document.createElement('p'); content.append(paragraph); }
+          else paragraph.append(document.createElement('br'));
+          inline(paragraph, line);
+        }
+      }
+    }
+    bubble.replaceChildren(content);
   }
 
   form.onsubmit = async (e) => {
@@ -356,6 +419,7 @@ async function renderCoach(ctx) {
     const userBubble = document.createElement('div');
     userBubble.className = 'bubble';
     userBubble.textContent = msg;
+    stamp(userBubble);
     userDiv.append(userBubble);
     history.appendChild(userDiv);
     input.value = "";
@@ -385,7 +449,9 @@ async function renderCoach(ctx) {
       aiDiv.querySelector('.bubble').textContent = 'AI Coach tidak dapat dijangkau. Periksa koneksi dan coba lagi beberapa saat lagi.';
     } finally {
       send.disabled = false;
-      aiDiv.querySelector('.bubble').classList.remove('typing');
+      const reply = aiDiv.querySelector('.bubble');
+      reply.classList.remove('typing');
+      stamp(reply);
     }
     history.scrollTop = history.scrollHeight;
   };

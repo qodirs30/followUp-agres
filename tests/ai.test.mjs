@@ -27,7 +27,7 @@ test('missing server key prevents upstream requests',async()=>{
   await assert.rejects(generateWithFallback(CHAT_MODELS,{}, {key:'',request:assert.fail}),/konfigurasi/);
 });
 test('endpoint rejects invalid input locally without contacting Google',async()=>{
-  for(const [method,body,expected] of [['GET',{},405],['POST',{message:' '},400],['POST',{message:'x'.repeat(4001)},400]]){
+  for(const [method,body,expected] of [['GET',{},405],['POST',{message:' '},400],['POST',{message:'x'.repeat(4001)},400],['POST',{message:'tes',mode:'arbitrary'},400]]){
     let status;const res={setHeader(){},writeHead(n){status=n;return this;},end(s){assert.ok(JSON.parse(s).error);}};
     await handler({method,body,headers:{'content-type':'application/json'}},res);assert.equal(status,expected);
   }

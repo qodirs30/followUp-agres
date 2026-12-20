@@ -1,5 +1,5 @@
 // Bump RELEASE for every deployment that changes any shell resource. Deploy sw.js last.
-const RELEASE = "2.1-project-pipeline";
+const RELEASE = "2.2-coach-composer";
 const SCOPE = self.registration.scope;
 const PREFIX = `agres-followup:${SCOPE}:shell:`;
 const CACHE = `${PREFIX}${RELEASE}`;
@@ -18,6 +18,7 @@ const shell = new Set(
     "icons.js",
     "manifest.webmanifest",
     "assets/logo.svg",
+    "assets/whatsapp.png",
     "assets/logo-mark.svg",
     "assets/favicon.svg",
     "assets/favicon-32.png",

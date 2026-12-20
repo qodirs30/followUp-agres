@@ -95,6 +95,7 @@ export function renderDatabase(ctx) {
   const view = dbViews.get(root) || { query: "", status: "all" };
   dbViews.set(root, view);
   root.innerHTML = `<div class="mg-page">${heading("MANAJEMEN CUSTOMER", "Database Customer", "Pelanggan yang sudah membeli, baik perorangan maupun perusahaan. Belum ada transaksi? Catat di Sales Projek.", `<button type="button" class="btn primary mg-add" data-add>${icon("plus", 17)} Tambah Customer</button>`)}
+    <section class="crm-overview" aria-label="Ringkasan CRM lokal"><div><small>Customer pembelian</small><strong>${state.customers.length}</strong></div><div><small>Hold kendala unit</small><strong>${state.customers.filter(c=>c.status==='issue_hold').length}</strong></div><a href="#projek"><small>Prospek B2B terbuka ↗</small><strong>${state.projects.filter(p=>!['menang','gagal'].includes(p.stage)).length}</strong></a></section>
     <section class="panel mg-db"><div class="mg-tools"><label class="mg-search">${icon("search", 18)}<input type="search" aria-label="Cari customer" placeholder="Cari nama, perusahaan, nomor WA, atau tipe laptop..." value="${esc(view.query)}"></label>
     <div class="mg-filters" aria-label="Filter status">${Object.entries({ all: "Semua", active: "Aktif", issue_hold: "Hold Kendala", done: "Selesai" })
       .map(
@@ -192,7 +193,7 @@ export function openCustomer(ctx, customer = null) {
   const history = (c.history || []).slice().sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const box = ctx.modal(
     customer ? "Detail customer" : "Tambah Customer",
-    `<form class="mg-form"><div class="mg-grid">
+    `<form class="mg-form mg-customer-form"><div class="mg-customer-fields"><div class="mg-grid">
     ${field("Segmen", `<select name="segment"><option value="b2c" ${c.segment === "b2b" ? "" : "selected"}>B2C (Retail / Perorangan)</option><option value="b2b" ${c.segment === "b2b" ? "selected" : ""}>B2B (Korporasi / Instansi)</option></select>`)}
     ${field("Status customer", `<select name="status"><option value="active" ${c.status === "issue_hold" || c.status === "done" ? "" : "selected"}>Aktif (Normal)</option><option value="issue_hold" ${c.status === "issue_hold" ? "selected" : ""}>Hold: Kendala Unit (Kecualikan Antrean)</option><option value="done" ${c.status === "done" ? "selected" : ""}>Selesai Total</option></select>`)}
     ${field("Nama customer", input(ctx, "name", c.name, 'required maxlength="160" autocomplete="name" placeholder="Nama lengkap"'), true)}
@@ -203,7 +204,7 @@ export function openCustomer(ctx, customer = null) {
     ${field("Follow-up berikutnya", input(ctx, "nextFollowUpDate", c.nextFollowUpDate || ctx.addDays(purchase, 3), 'type="date" required'))}
     ${field("Catatan <small>Opsional</small>", `<textarea name="notes" rows="2" maxlength="10000" placeholder="Catatan servis atau permintaan khusus">${esc(c.notes || "")}</textarea>`, true)}</div>
     ${customer ? `<details class="mg-history"><summary>Riwayat follow-up <span class="mono">${history.length}</span></summary>${history.length ? `<ol>${history.map((l) => `<li><strong>${esc(l.templateUsed)}</strong><small class="mono">${esc(logFormatter.format(new Date(l.date)))} WIB</small>${l.note ? `<p>${esc(l.note)}</p>` : ""}`).join("")}</ol>` : "<p>Belum ada follow-up yang tercatat.</p>"}</details>` : ""}
-    <div class="mg-error" role="alert"></div><div class="mg-actions">${customer ? '<button type="button" class="btn ghost mg-danger-link" data-delete>Hapus</button>' : ""}<button type="button" class="btn secondary" data-cancel>Batal</button><button type="submit" class="btn primary">${customer ? "Simpan perubahan" : "Simpan customer"}</button></div></form>`,
+    </div><div class="mg-customer-footer"><div class="mg-error" role="alert"></div><div class="mg-actions">${customer ? '<button type="button" class="btn ghost mg-danger-link" data-delete>Hapus</button>' : ""}<button type="button" class="btn secondary" data-cancel>Batal</button><button type="submit" class="btn primary">${customer ? "Simpan perubahan" : "Simpan customer"}</button></div></div></form>`,
   );
   const form = box.querySelector("form"),
     f = form.elements;
@@ -289,6 +290,7 @@ function editTemplate(ctx, template = null) {
     ${field("Tahap hari", `<input type="number" name="stage" min="1" max="999" value="${template?.stage || 3}" required>`)}
     ${field("Judul template", input(ctx, "title", template?.title, 'required maxlength="180" placeholder="Misalnya: B2C Cek Kondisi (H+3)"'))}
     ${field("Isi pesan", `<textarea name="body" required rows="5" maxlength="16000" placeholder="Halo Kak {nama}...">${esc(template?.body || "")}</textarea>`)}<div class="mg-var-list" aria-label="Sisipkan variabel">${vars.map((v) => `<button type="button" data-var="${v}" title="Sisipkan {${v}}">{${v}}</button>`).join("")}</div>
+    <section class="template-assist"><button type="button" class="btn secondary" data-polish>${ctx.icon('sparkles',16)} Rapikan dengan AI</button><p class="subtext">Hanya draf dan segmen dikirim ke Gemini. Gunakan variabel, bukan data pribadi.</p><p role="status" data-ai-status></p><div data-suggestion hidden><strong>Usulan AI</strong><p data-result></p><button type="button" class="btn secondary" data-apply>Gunakan usulan</button> <button type="button" class="btn ghost" data-discard>Abaikan</button></div></section>
     <div class="mg-preview"><span class="mg-kicker">PRATINJAU · DATA CONTOH</span><p data-preview></p></div><div class="mg-error" role="alert"></div><div class="mg-actions"><button type="button" class="btn secondary" data-cancel>Batal</button><button type="submit" class="btn primary">Simpan template</button></div></form>`,
   );
   const form = box.querySelector("form"),
@@ -311,7 +313,34 @@ function editTemplate(ctx, template = null) {
         )
       : "Pratinjau pesan akan muncul di sini.";
   };
-  body.oninput = preview;
+  const polish = form.querySelector('[data-polish]'), suggestion = form.querySelector('[data-suggestion]'), status = form.querySelector('[data-ai-status]'), result = form.querySelector('[data-result]');
+  const snapshot = () => JSON.stringify([body.value,f.segment.value]);
+  let original;
+  function clearProposal() { suggestion.hidden = true; result.textContent = ''; status.textContent = ''; }
+  body.oninput = () => { clearProposal(); preview(); };
+  f.segment.onchange = clearProposal;
+  form.querySelector('[data-discard]').onclick = clearProposal;
+  form.querySelector('[data-apply]').onclick = () => {
+    if (snapshot() !== original) { clearProposal(); return; }
+    body.value = result.textContent; body.oninput(); body.focus();
+  };
+  polish.onclick = async () => {
+    clearProposal();
+    const message = body.value.trim();
+    if (!message || message.length > 4000) { status.textContent = 'Tulis draf 1–4000 karakter terlebih dahulu.'; return; }
+    if (!navigator.onLine) { status.textContent = 'AI perlu internet. Draf tetap bisa diedit dan disimpan.'; return; }
+    original = snapshot(); polish.disabled = true; status.textContent = 'Sedang merapikan draf…';
+    try {
+      const response = await fetch('/api/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'polish',message,segment:f.segment.value}),signal:AbortSignal.timeout(57000)});
+      const data = await response.json();
+      if (!form.isConnected || !box.open || snapshot() !== original) { status.textContent='Draf berubah. Klik Rapikan untuk membuat usulan baru.'; return; }
+      if (!response.ok || typeof data.text !== 'string' || !data.text.trim() || data.text.length > body.maxLength) throw Error(typeof data.error === 'string' ? data.error : 'AI belum dapat merapikan draf.');
+      const tokens = text => [...new Set(text.match(/\{[^{}\s]+\}/g) || [])].sort().join('|');
+      if (tokens(message) !== tokens(data.text)) throw Error('Variabel usulan berbeda dari draf. Coba lagi atau lanjutkan menyunting manual.');
+      result.textContent = data.text.trim(); suggestion.hidden = false; status.textContent = 'Bandingkan dengan draf di atas sebelum memakai usulan.';
+    } catch (error) { status.textContent = `${error.name==='Error' ? error.message : 'Tidak dapat terhubung ke AI.'} Draf asli tetap tersimpan di editor.`; }
+    finally { polish.disabled = false; }
+  };
   preview();
   box.querySelectorAll("[data-var]").forEach((chip) => {
     chip.onclick = () => {
@@ -325,7 +354,7 @@ function editTemplate(ctx, template = null) {
         return;
       body.setRangeText(val, body.selectionStart, body.selectionEnd, "end");
       body.focus();
-      preview();
+      body.oninput();
     };
   });
   box.querySelector("[data-cancel]").onclick = () => ctx.close();

@@ -36,6 +36,8 @@ Buka **http://localhost:4173**. Tidak perlu `npm install`. Port dapat diatur mel
 
 Di **AI Coach**, tekan **Enter** untuk mengirim atau **Ctrl+Shift+Enter** untuk menambahkan baris tanpa mengirim.
 
+Di **Pengaturan → Template Pesan**, tulis draf lalu tekan **Rapikan dengan AI**. Usulan ditampilkan terpisah; hanya **Gunakan usulan** yang mengubah isi editor dan hanya **Simpan template** yang menyimpan perubahan. Mode ini mengirim draf serta segmen, bukan database pelanggan. Saat offline, template tetap dapat diedit manual.
+
 ## Data & privasi
 
 Database baru kosong, bukan data demo. Data disimpan dalam `localStorage` browser untuk origin yang sedang dipakai. Perangkat, profil browser, port dan domain berbeda tidak berbagi data. Gunakan perangkat tepercaya karena data lokal dan backup tidak terenkripsi. Mode privat atau menghapus data situs dapat menghilangkan database.

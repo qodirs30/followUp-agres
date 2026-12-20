@@ -1123,3 +1123,16 @@ textarea {
   .coach-page textarea { font-size: 16px; }
   #coach-hint { padding: 0 12px 10px; }
 }
+
+/* Coach conversation: incoming paper and outgoing mint on a warm chat canvas. */
+.coach-page .chat-history { background: #efeae2; }
+.coach-page .chat-msg .bubble { padding: 9px 12px 6px; box-shadow: 0 1px 2px #20342a24; }
+.coach-page .chat-msg.ai .bubble { background: #fff; border: 0; }
+.coach-page .chat-msg.user .bubble { background: #d9fdd3; color: #18271e; }
+.coach-page .bubble time { display: block; text-align: end; margin-top: 3px; color: #51645a; font: 11px/1.4 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.coach-page .bubble :is(p,h3,ul,ol) { margin: 0; white-space: normal; }
+.coach-page .bubble :is(p,h3,ul,ol) + :is(p,h3,ul,ol) { margin-top: .55em; }
+.coach-page .bubble h3 { font-size: 1.06em; line-height: 1.35; }
+.coach-page .bubble :is(ul,ol) { padding-inline-start: 1.65em; }
+.coach-page .bubble ul { list-style: disc; }
+.coach-page .bubble ol { list-style: decimal; }
