@@ -1,5 +1,5 @@
 @font-face {
-  font-family: Inter;
+  font-family: "Inter";
   src: url("./assets/fonts/inter.woff2") format("woff2");
   font-weight: 400 800;
   font-display: swap;
@@ -12,14 +12,15 @@
 }
 :root {
   font-family: Inter, Arial, sans-serif;
-  color: #14241f;
-  background: #f8faf9;
+  color: #171717;
+  background: #fafafa;
   font-synthesis: none;
-  --ink: #14241f;
-  --muted: #5e6c66;
-  --line: #dce4df;
-  --green: #148346;
-  --soft: #eaf5ef;
+  --ink: #171717;
+  --muted: #525252;
+  --line: #e5e5e5;
+  --accent: #dc2626;
+  --soft: #fef2f2;
+  --bg: #fafafa;
   --width: 768px;
 }
 * {
@@ -58,16 +59,14 @@ button {
 }
 button:hover,
 a:hover {
-  transition:
-    background 0.15s,
-    border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #86cdab;
+  outline: 3px solid #fca5a5;
   outline-offset: 2px;
 }
 h1,
@@ -144,16 +143,16 @@ svg.icon {
   font-weight: 570;
   gap: 8px;
   padding: 0 14px;
-  color: #5c6963;
+  color: #525252;
   border-radius: 7px;
 }
 #navigation a:hover,
 .profile:hover {
-  background: #f5f8f6;
+  background: #f5f5f5;
 }
 #navigation a[aria-current] {
-  color: #176e42;
-  background: #eaf5ee;
+  color: #b91c1c;
+  background: #fef2f2;
   font-weight: 650;
 }
 .profile {
@@ -174,14 +173,14 @@ svg.icon {
   height: 31px;
   display: grid;
   place-items: center;
-  background: #e1efe6;
-  color: #346348;
-  border: 1px solid #c7dacd;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
   border-radius: 50%;
   font-weight: 650;
 }
 #profile-chevron {
-  color: #68766e;
+  color: #a3a3a3;
 }
 .workspace,
 .app-footer {
@@ -216,7 +215,7 @@ svg.icon {
 }
 .date-row {
   gap: 11px;
-  color: #62736a;
+  color: #737373;
   font-size: 12px;
   font-weight: 520;
 }
@@ -224,7 +223,7 @@ svg.icon {
   gap: 7px;
 }
 .date-row > i {
-  background: #c9d2cb;
+  background: #d4d4d4;
   width: 1px;
   height: 12px;
 }
@@ -246,7 +245,7 @@ svg.icon {
   overflow-wrap: anywhere;
 }
 .green-dot {
-  color: #199552;
+  color: #b91c1c;
 }
 .welcome p,
 .subtext {
@@ -271,26 +270,26 @@ svg.icon {
   text-align: center;
 }
 .primary {
-  background: #158348;
+  background: #b91c1c;
   color: white;
-  border-color: #127c42;
+  border-color: #991b1b;
 }
 .primary:hover {
-  background: #116c3c;
+  background: #991b1b;
 }
 .secondary {
   background: white;
-  border-color: #d9e2dc;
-  color: #34483c;
+  border-color: #d4d4d4;
+  color: #404040;
 }
 .secondary:hover,
 .ghost:hover,
 .icon-btn:hover {
-  background: #f0f6f1;
+  background: #f5f5f5;
 }
 .ghost {
   background: transparent;
-  color: #55655b;
+  color: #525252;
 }
 .add-main {
   flex: none;
@@ -313,8 +312,8 @@ svg.icon {
 }
 .progress-panel {
   color: white;
-  background: #104f3a;
-  border: 1px solid #104f3a;
+  background: #7f1d1d;
+  border: 1px solid #7f1d1d;
   border-radius: 11px;
   isolation: isolate;
 }
@@ -327,7 +326,7 @@ svg.icon {
   right: -51px;
   width: 147px;
   height: 147px;
-  border: 1px solid #267153;
+  border: 1px solid #991b1b;
   border-radius: 50%;
 }
 .progress-panel:after {
@@ -341,13 +340,13 @@ svg.icon {
   gap: 8px;
 }
 .progress-heading > .icon {
-  color: #a4debc;
+  color: #fca5a5;
 }
 .percent {
   margin-left: auto;
-  color: #c5f0d4;
-  border: 1px solid #498069;
-  background: #285f48;
+  color: #fee2e2;
+  border: 1px solid #991b1b;
+  background: #991b1b;
   border-radius: 5px;
   font-size: 10px;
   line-height: 1.6;
@@ -369,23 +368,23 @@ svg.icon {
 }
 .progress-number > span {
   font-size: 20px;
-  color: #b6d6c2;
+  color: #fca5a5;
   letter-spacing: -1px;
 }
 .progress-number small {
   font-size: 11px;
-  color: #c7dece;
+  color: #fca5a5;
   margin-left: 2px;
 }
 .rail {
   height: 5px;
-  background: #39735b;
+  background: #991b1b;
   overflow: hidden;
   border-radius: 6px;
 }
 .rail i {
   display: block;
-  background: #80e7a4;
+  background: #f87171;
   height: 100%;
 }
 .metric {
@@ -401,12 +400,12 @@ svg.icon {
   border-radius: 8px;
 }
 .tile-icon.mint {
-  background: #eaf5ed;
-  color: #2b8451;
+  background: #fef2f2;
+  color: #b91c1c;
 }
 .tile-icon.sand {
-  background: #fcf1dd;
-  color: #a76e22;
+  background: #fffbeb;
+  color: #b45309;
 }
 .metric-value {
   margin: 7px 0 3px;
@@ -414,12 +413,12 @@ svg.icon {
 }
 .metric small {
   font-size: 11px;
-  color: #65756a;
+  color: #737373;
 }
 .window-bar {
-  border: 1px solid #d9e7dd;
-  background: #f0f7f2;
-  color: #506a58;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
   border-radius: 8px;
   gap: 11px;
   font-size: 12px;
@@ -430,16 +429,16 @@ svg.icon {
 .window-badge {
   flex: none;
   gap: 6px;
-  color: #266b40;
+  color: #991b1b;
   font-weight: 670;
-  border-right: 1px solid #c7ddce;
+  border-right: 1px solid #fecaca;
   padding-right: 12px;
 }
 .window-badge i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #299c57;
+  background: #b91c1c;
 }
 .window-bar > .icon:last-child {
   margin-left: auto;
@@ -449,16 +448,16 @@ svg.icon {
   font-weight: 550;
 }
 .window-bar.closed {
-  background: #fff9ef;
-  color: #87642f;
-  border-color: #efdfc4;
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
 }
 .closed .window-badge {
-  color: #99681f;
-  border-color: #e8d7b9;
+  color: #b45309;
+  border-color: #fde68a;
 }
 .closed .window-badge i {
-  background: #c38a2c;
+  background: #d97706;
 }
 .queue-section {
   margin-top: 30px;
@@ -472,7 +471,7 @@ svg.icon {
   gap: 10px;
 }
 .heading-icon {
-  color: #23794a;
+  color: #b91c1c;
   display: grid;
   place-items: center;
 }
@@ -485,7 +484,7 @@ svg.icon {
 .template-picker {
   position: relative;
   gap: 6px;
-  color: #637369;
+  color: #525252;
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 0 10px;
@@ -496,7 +495,7 @@ svg.icon {
   border: none;
   appearance: none;
   background: none;
-  color: #394b40;
+  color: #171717;
   font-size: 11.5px;
   font-weight: 570;
   max-width: 185px;
@@ -525,33 +524,31 @@ svg.icon {
   padding: 0 2px;
   font-size: 12px;
   font-weight: 570;
-  color: #68756d;
+  color: #737373;
   position: relative;
 }
 .queue-tabs button b {
   border-radius: 5px;
-  background: #f0f3f1;
-  color: #66756b;
+  background: #f5f5f5;
+  color: #525252;
   padding: 1px 5px;
-  font:
-    500 10px/1.5 "JetBrains Mono",
-    monospace;
+  font: 500 10px/1.5 "JetBrains Mono", monospace;
 }
 .queue-tabs .chosen {
-  color: #177c43;
+  color: #b91c1c;
 }
 .queue-tabs .chosen:after {
   content: "";
   height: 2px;
-  background: #20864d;
+  background: #b91c1c;
   position: absolute;
   bottom: -1px;
   left: 0;
   right: 0;
 }
 .queue-tabs .chosen b {
-  background: #e5f3e9;
-  color: #217e46;
+  background: #fee2e2;
+  color: #991b1b;
 }
 .empty-state {
   display: flex;
@@ -574,20 +571,20 @@ svg.icon {
 .empty-state p {
   max-width: 345px;
   font-size: 12px;
-  color: #65736a;
+  color: #737373;
   line-height: 1.65;
   margin: 6px 0 15px;
 }
 .empty-state .btn {
   min-height: 35px;
   font-size: 12px;
-  color: #276342;
+  color: #b91c1c;
 }
 .app-footer {
   justify-content: space-between;
   gap: 10px;
   font-size: 10.5px;
-  color: #6b7971;
+  color: #a3a3a3;
   border-top: 1px solid var(--line);
   margin-top: 26px;
   padding: 15px 0 22px;
@@ -619,8 +616,8 @@ svg.icon {
 .person-icon {
   width: 36px;
   height: 36px;
-  background: var(--soft);
-  color: #32784d;
+  background: #fef2f2;
+  color: #b91c1c;
   border-radius: 8px;
   display: grid;
   place-items: center;
@@ -633,7 +630,7 @@ svg.icon {
 .product {
   gap: 6px;
   font-size: 13px;
-  color: #516259;
+  color: #525252;
   margin-top: 5px;
 }
 .status-tag {
@@ -646,21 +643,21 @@ svg.icon {
   font-weight: 550;
 }
 .late {
-  background: #fff0ed;
-  color: #ab483e;
+  background: #fef2f2;
+  color: #b91c1c;
 }
 .due {
-  background: #edf3fc;
-  color: #486481;
+  background: #f5f5f5;
+  color: #404040;
 }
 .good {
-  background: #eaf7ec;
-  color: #24753d;
+  background: #ecfdf5;
+  color: #065f46;
 }
 .card-meta,
 .done-line {
   gap: 14px;
-  color: #66756c;
+  color: #737373;
   font-size: 11px;
   margin-top: 14px;
 }
@@ -687,12 +684,12 @@ svg.icon {
   flex: 1;
 }
 .override {
-  border-color: #e8d2a6;
-  color: #91651c;
-  background: #fff7e8;
+  border-color: #fde68a;
+  color: #92400e;
+  background: #fffbeb;
 }
 .override:hover {
-  background: #fff0cd;
+  background: #fef3c7;
 }
 .sheet-open {
   overflow: hidden;
@@ -708,7 +705,7 @@ dialog {
   border-radius: 12px;
 }
 dialog::backdrop {
-  background: rgb(17 36 27/0.34);
+  background: rgb(23 23 23 / 0.34);
 }
 .sheet-head {
   display: flex;
@@ -739,7 +736,7 @@ dialog::backdrop {
 .recipient {
   gap: 10px;
   font-size: 14px;
-  color: #297344;
+  color: #b91c1c;
 }
 .recipient small {
   display: block;
@@ -750,8 +747,8 @@ dialog::backdrop {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 16px;
-  background: #f1f8f3;
-  border: 1px solid #d5e8db;
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
   border-radius: 8px;
   font-size: 14px;
   line-height: 1.65;
@@ -774,7 +771,7 @@ dialog::backdrop {
 .schedule select,
 input:not([type="file"]),
 textarea {
-  border: 1px solid #d6ded9;
+  border: 1px solid #d4d4d4;
   border-radius: 7px;
   background: white;
   color: var(--ink);
@@ -790,7 +787,7 @@ textarea {
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #5d7567;
+  color: #a3a3a3;
 }
 #notification {
   position: fixed;
@@ -798,7 +795,7 @@ textarea {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: #193a2a;
+  background: #262626;
   color: white;
   border-radius: 8px;
   padding: 11px 18px;
@@ -811,104 +808,18 @@ textarea {
 #notification.visible {
   opacity: 1;
 }
-@media (max-width: 700px) {
-  .top-inner {
-    padding: 0 18px;
-  }
-  .workspace,
-  .app-footer {
-    width: calc(100% - 32px);
-  }
-  .workspace {
-    padding-top: 24px;
-  }
-  .topbar {
-    height: 58px;
-  }
-  .brand img {
-    width: 53px;
-    height: 35px;
-  }
-  .brand strong {
-    font-size: 17px;
-  }
-  #navigation {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 5;
-    justify-content: space-evenly;
-    gap: 0;
-    background: white;
-    border-top: 1px solid var(--line);
-    padding: 4px 6px max(env(safe-area-inset-bottom), 4px);
-  }
-  #navigation a {
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    height: 50px;
-    font-size: 10.5px;
-  }
-  #navigation a[aria-current] {
-    background: none;
-  }
-  #navigation a[aria-current] .icon {
-    border-radius: 5px;
-    background: #e4f3e9;
-    box-shadow:
-      -7px 0 #e4f3e9,
-      7px 0 #e4f3e9;
-  }
-  .app-footer {
-    margin-bottom: 73px;
-  }
-  #notification {
-    bottom: 70px;
-  }
-  .progress-panel,
-  .metric {
-    padding: 14px;
-  }
-  .stats {
-    gap: 9px;
-    grid-template-columns: 1.35fr 1fr 1fr;
-  }
-  .metric-top {
-    gap: 5px;
-    font-size: 12px;
-  }
-  .tile-icon {
-    width: 24px;
-    height: 24px;
-  }
-  .welcome {
-    margin: 12px 0 18px;
-  }
-  .welcome p {
-    font-size: 12px;
-  }
-  .queue-section {
-    margin-top: 24px;
-  }
-  .date-row {
-    font-size: 11px;
-  }
-  .queue-title h2 {
-    font-size: 18px;
-  }
-}
 @media (max-width: 360px) {
-  .profile b, #profile-chevron { display: none; }
+  .profile b,
+  #profile-chevron {
+    display: none;
+  }
 }
 @media (max-width: 500px) {
   .stats {
     grid-template-columns: 1fr 1fr;
   }
   .progress-panel {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     padding: 13px 16px;
   }
   .progress-number {
@@ -926,7 +837,7 @@ textarea {
     justify-content: start;
   }
   .metric-top {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
   }
   .metric-value {
     font-size: 23px;
@@ -1003,5 +914,92 @@ textarea {
     border-radius: 14px 14px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     max-height: 90dvh;
+  }
+}
+@media (max-width: 700px) {
+  .top-inner {
+    padding: 0 18px;
+  }
+  .workspace,
+  .app-footer {
+    width: calc(100% - 32px);
+  }
+  .workspace {
+    padding-top: 24px;
+  }
+  .topbar {
+    height: 58px;
+  }
+  .brand img {
+    width: 53px;
+    height: 35px;
+  }
+  .brand strong {
+    font-size: 17px;
+  }
+  #navigation {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    justify-content: space-evenly;
+    gap: 0;
+    background: white;
+    border-top: 1px solid var(--line);
+    padding: 4px 6px max(env(safe-area-inset-bottom), 4px);
+  }
+  #navigation a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 50px;
+    font-size: 10.5px;
+  }
+  #navigation a[aria-current] {
+    background: none;
+  }
+  #navigation a[aria-current] .icon {
+    border-radius: 5px;
+    background: #fee2e2;
+    box-shadow: -7px 0 #fee2e2, 7px 0 #fee2e2;
+  }
+  .app-footer {
+    margin-bottom: 73px;
+  }
+  #notification {
+    bottom: 70px;
+  }
+  .progress-panel,
+  .metric {
+    padding: 14px;
+  }
+  .stats {
+    gap: 9px;
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+  .metric-top {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .tile-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .welcome {
+    margin: 12px 0 18px;
+  }
+  .welcome p {
+    font-size: 12px;
+  }
+  .queue-section {
+    margin-top: 24px;
+  }
+  .date-row {
+    font-size: 11px;
+  }
+  .queue-title h2 {
+    font-size: 18px;
   }
 }

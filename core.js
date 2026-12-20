@@ -44,13 +44,14 @@ export function formatDate(ymd) {
 export function renderTemplate(body, customer, profile) {
   const values = {
     nama: customer.name,
+    perusahaan: customer.company || "Pribadi",
     produk: customer.product,
     sales: profile.salesName,
     toko: profile.storeName,
     catatan: customer.notes,
   };
   return String(body ?? "").replace(
-    /\{(nama|produk|sales|toko|catatan)\}/g,
+    /\{(nama|perusahaan|produk|sales|toko|catatan)\}/g,
     (_, key) => values[key] ?? "",
   );
 }
@@ -79,19 +80,53 @@ export function esc(str) {
 export function makeInitialState() {
   const templates = [
     {
-      id: "cek-kondisi",
-      title: "Cek Kondisi (H+3)",
+      id: "b2c-cek-kondisi",
+      segment: "b2c",
+      stage: 3,
+      title: "B2C: Cek Kondisi (H+3)",
       body: "Halo Kak {nama}, saya {sales} dari {toko}. Bagaimana pengalaman pertama memakai {produk}? Kalau ada yang ingin ditanyakan, saya siap bantu ya, Kak.",
     },
     {
-      id: "review",
-      title: "Feedback & Review (H+14)",
-      body: "Halo Kak {nama}, saya {sales} dari {toko}. Setelah dua minggu memakai {produk}, bagaimana kesannya? Kalau berkenan, Kakak juga bisa berbagi ulasan di Google Maps {toko}. Terima kasih, Kak!",
+      id: "b2c-feedback",
+      segment: "b2c",
+      stage: 14,
+      title: "B2C: Feedback & Review (H+14)",
+      body: "Halo Kak {nama}, saya {sales} dari {toko}. Setelah dua minggu memakai {produk}, bagaimana kesannya? Kalau berkenan, Kakak juga bisa berbagi ulasan di Google Maps {toko}. Terima kasih!",
     },
     {
-      id: "maintenance",
-      title: "Maintenance (H+90)",
-      body: "Halo Kak {nama}, saya {sales} dari {toko}. Apakah {produk} masih nyaman dipakai? Kalau Kakak perlu bantuan cleaning atau ingin konsultasi upgrade RAM dan SSD, silakan kabari saya ya.",
+      id: "b2c-promo",
+      segment: "b2c",
+      stage: 30,
+      title: "B2C: Promo & Update (H+30)",
+      body: "Halo Kak {nama}, saya {sales} dari {toko}. Semoga {produk}-nya masih memuaskan. Kebetulan lagi ada promo menarik nih di toko, barangkali ada rencana tambah unit atau upgrade? Kabari ya Kak.",
+    },
+    {
+      id: "b2c-maintenance",
+      segment: "b2c",
+      stage: 180,
+      title: "B2C: Maintenance (H+180)",
+      body: "Halo Kak {nama}, saya {sales} dari {toko}. Sudah 6 bulan nih sejak pembelian {produk}. Apakah perlu dibantu cleaning atau pengecekan rutin? Silakan mampir ke toko ya Kak.",
+    },
+    {
+      id: "b2b-cek-kondisi",
+      segment: "b2b",
+      stage: 3,
+      title: "B2B: Cek Unit (H+3)",
+      body: "Halo Pak/Bu {nama} dari {perusahaan}, saya {sales} dari {toko}. Menindaklanjuti pengadaan {produk}, apakah unit sudah beroperasi dengan baik? Jika ada kendala administrasi atau teknis, segera kabari saya.",
+    },
+    {
+      id: "b2b-followup",
+      segment: "b2b",
+      stage: 30,
+      title: "B2B: Rutin (H+30)",
+      body: "Halo Pak/Bu {nama} ({perusahaan}), saya {sales} dari {toko}. Hanya ingin memastikan unit {produk} tetap lancar digunakan. Kami siap mendukung jika ada kebutuhan unit baru atau maintenance berkala.",
+    },
+    {
+      id: "b2b-project",
+      segment: "b2b",
+      stage: 90,
+      title: "B2B: Project Update (H+90)",
+      body: "Halo Pak/Bu {nama}, apa kabar {perusahaan}? Untuk unit {produk} yang kemarin, apakah ada rencana penambahan untuk project baru? Kami ada penawaran khusus untuk partner B2B bulan ini.",
     },
   ];
   return {
@@ -99,12 +134,13 @@ export function makeInitialState() {
       salesName: "Qodir",
       storeName: "AGRES.ID Semarang",
       dailyTarget: 10,
-      cutoffHour: 15,
-      cutoffMinute: 0,
+      suggestedHour: 10,
+      suggestedMinute: 0,
     },
     customers: [],
     templates,
     selectedTemplate: templates[0].id,
+    lastBackupAt: null,
   };
 }
 
@@ -122,24 +158,18 @@ export function getDaily(state, date = new Date()) {
   const done = [],
     queue = [];
   for (const customer of state.customers) {
-    if (contactedOn(customer, day)) done.push(customer);
-    else if (
-      customer.status !== "completed" &&
+    if (contactedOn(customer, day)) {
+      done.push(customer);
+    } else if (
+      customer.status === "active" &&
       customer.nextFollowUpDate &&
       customer.nextFollowUpDate <= day
-    )
+    ) {
       queue.push(customer);
+    }
   }
   queue.sort((a, b) => a.nextFollowUpDate.localeCompare(b.nextFollowUpDate));
-  const { cutoffHour, cutoffMinute } = state.profile;
-  const [hour, minute] = clock(date).split(":").map(Number);
-  return {
-    done,
-    queue,
-    cutoff:
-      hour * 60 + minute >= Number(cutoffHour) * 60 + Number(cutoffMinute),
-    day,
-  };
+  return { done, queue, day };
 }
 
 // True only for a new confirmation. A repeated tap must not log or reschedule twice.
@@ -154,7 +184,8 @@ export function confirmContact(
   const day = today(date);
   if (
     !customer ||
-    customer.status === "completed" ||
+    customer.status === "done" ||
+    customer.status === "issue_hold" ||
     contactedOn(customer, day)
   )
     return false;
@@ -163,8 +194,8 @@ export function confirmContact(
   if (!template) return false;
   const timestamp = new Date(date).toISOString();
   if (days !== null) customer.nextFollowUpDate = addDays(day, days);
-  customer.status = days === null ? "completed" : "contacted_today";
   customer.lastContactedAt = timestamp;
+  if (days === null) customer.status = "done";
   (customer.history ??= []).push({
     date: timestamp,
     templateUsed: template.title,
