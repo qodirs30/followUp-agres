@@ -360,13 +360,25 @@ async function renderCoach(ctx) {
     history.scrollTop = history.scrollHeight;
 
     try {
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + (import.meta.env?.VITE_GEMINI_KEY || ""), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `Kamu adalah Qodirs Marketing Coach, asisten profesional untuk tim sales laptop Agres.id. Fokus pada: Follow-up, Strategi Bisnis B2B/B2C, Perusahaan, Copywriting, dan Komunikasi Profesional. Gunakan gaya bahasa profesional namun suportif. User bertanya: ${msg}` }] }]
-        })
-      });
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" +
+          (import.meta.env?.VITE_GEMINI_KEY || ""),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: `Kamu adalah Qodirs Marketing Coach, asisten profesional untuk tim sales laptop Agres.id. Fokus pada: Follow-up, Strategi Bisnis B2B/B2C, Perusahaan, Copywriting, dan Komunikasi Profesional. Gunakan gaya bahasa profesional namun suportif. User bertanya: ${msg}`,
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      );
       const data = await response.json();
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, saya sedang tidak bisa berpikir jernih. Cek konfigurasi API Key di Vercel.";
       aiDiv.querySelector(".bubble").textContent = text;
