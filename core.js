@@ -80,6 +80,20 @@ export function esc(str) {
 export function makeInitialState() {
   const templates = [
     {
+      id: "b2b-prospect",
+      segment: "b2b",
+      stage: 1,
+      title: "B2B: Perkenalan & Proposal (Email/WA)",
+      body: "Yth. Bapak/Ibu Tim Procurement / Purchasing {perusahaan}\n\nDengan hormat,\n\nPerkenalkan, saya {sales} dari {toko}, penyedia perangkat teknologi informasi untuk kebutuhan perusahaan, mulai dari Laptop, Desktop PC, Monitor, Printer, hingga Accessories dan Peripheral dari berbagai merek ternama.\n\nMelalui pesan ini, kami ingin memperkenalkan Agres ID sebagai salah satu alternatif vendor untuk mendukung kebutuhan pengadaan perangkat IT di perusahaan Bapak/Ibu.\n\nKami siap membantu pengadaan perangkat IT, rekomendasi spesifikasi sesuai kebutuhan operasional, serta penawaran produk berdasarkan anggaran perusahaan.\n\nApabila perusahaan Bapak/Ibu memiliki kebutuhan pengadaan perangkat IT, baik dalam waktu dekat maupun secara berkala, kami siap membantu memberikan rekomendasi dan penawaran terbaik.\n\nTerima kasih atas perhatian Bapak/Ibu.\n\nHormat kami,\n{sales}\nSales Marketing\n{toko}",
+    },
+    {
+      id: "b2b-followup-proposal",
+      segment: "b2b",
+      stage: 2,
+      title: "B2B: Follow Up Proposal (H+2/H+3)",
+      body: "Selamat pagi Bapak/Ibu, mohon izin menghubungi kembali untuk menindaklanjuti proposal penawaran yang sebelumnya telah kami kirimkan.\n\nPerkenalkan, saya {sales} dari {toko}. Apabila Bapak/Ibu berkenan, kami ingin mengajukan waktu sekitar 15–20 menit untuk bersilaturahmi sekaligus memperkenalkan lebih lanjut mengenai katalog produk dan solusi pengadaan IT dari Agres.\n\nKami dengan senang hati dapat menyesuaikan waktu dan jadwal Bapak/Ibu untuk berkunjung langsung ke kantor.\n\nKira-kira, apakah dalam minggu ini Bapak/Ibu memiliki waktu luang untuk berdiskusi?\n\nTerima kasih atas waktu dan perhatiannya. 🙏🏻",
+    },
+    {
       id: "b2c-cek-kondisi",
       segment: "b2c",
       stage: 3,

@@ -46,6 +46,8 @@ try {
 const tabs = [
   ["hari-ini", "Hari Ini", "layout-dashboard"],
   ["database", "Database", "users-round"],
+  ["projek", "Sales Projek", "briefcase"],
+  ["coach", "AI Coach", "sparkles"],
   ["pengaturan", "Pengaturan", "settings-2"],
 ];
 
@@ -269,8 +271,110 @@ function render() {
   $("#profile-chevron").innerHTML = icon("chevron-down", 14);
   $("#local-state").innerHTML = `${icon("hard-drive", 14)} ${storageError ? "Penyimpanan bermasalah" : "Penyimpanan lokal"}`;
   if (id === "database") renderDatabase(ctx);
+  else if (id === "projek") renderProject(ctx);
+  else if (id === "coach") renderCoach(ctx);
   else if (id === "pengaturan") renderSettings(ctx);
   else renderToday();
+}
+
+function renderProject(ctx) {
+  const { root, icon } = ctx;
+  root.innerHTML = `<div class="mg-page">
+    <header class="mg-head">
+      <div>
+        <div class="eyebrow">B2B EXPANSION</div>
+        <h1 class="page-heading">Sales Projek</h1>
+        <p>Cari client korporasi, kirim proposal, dan kelola prospek B2B.</p>
+      </div>
+      <button class="btn primary" id="add-prospect">${icon("plus", 17)} Tambah Prospek</button>
+    </header>
+    <div class="project-board">
+      <div class="panel project-info">
+        <h3>${icon("info", 18)} Strategi Prospek B2B</h3>
+        <p>Gunakan Database untuk menyimpan kontak PIC Procurement. Di sini Anda bisa memantau pipeline pengajuan proposal hingga closing project besar.</p>
+      </div>
+      <div class="empty-state">
+        <div class="folder-art">${icon("briefcase", 48)}</div>
+        <h3>Fitur Sales Projek Segera Hadir</h3>
+        <p>Ruangan khusus untuk manajemen pipeline proposal B2B, tracking email, dan pengingat silaturahmi kantor client.</p>
+        <button class="btn secondary" id="to-db">Gunakan Database Customer ${icon("arrow-right", 15)}</button>
+      </div>
+    </div>
+  </div>`;
+  root.querySelector("#add-prospect").onclick = () => openCustomer(ctx);
+  root.querySelector("#to-db").onclick = () => (location.hash = "database");
+}
+
+async function renderCoach(ctx) {
+  const { root, icon, esc, state } = ctx;
+  root.innerHTML = `<div class="mg-page">
+    <header class="mg-head">
+      <div>
+        <div class="eyebrow">MARKETING COACH</div>
+        <h1 class="page-heading">Tanya Qodirs Coach</h1>
+        <p>Konsultasi strategi follow-up, copywriting, dan bisnis profesional.</p>
+      </div>
+    </header>
+    <div class="coach-container panel">
+      <div id="chat-history" class="chat-history">
+        <div class="chat-msg ai">
+          <div class="avatar">${icon("sparkles", 16)}</div>
+          <div class="bubble">Halo! Saya Qodirs AI Coach. Ada yang bisa saya bantu soal strategi bisnis, follow-up, atau bikin template pesan yang lebih profesional hari ini?</div>
+        </div>
+      </div>
+      <form id="chat-form" class="chat-input-row">
+        <textarea id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
+        <button type="submit" class="btn primary icon-btn" id="send-btn">${icon("send", 18)}</button>
+      </form>
+    </div>
+  </div>`;
+
+  const form = root.querySelector("#chat-form");
+  const input = root.querySelector("#chat-input");
+  const history = root.querySelector("#chat-history");
+
+  input.oninput = () => {
+    input.style.height = "auto";
+    input.style.height = input.scrollHeight + "px";
+  };
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // Add user message
+    const userDiv = document.createElement("div");
+    userDiv.className = "chat-msg user";
+    userDiv.innerHTML = `<div class="bubble">${esc(msg)}</div>`;
+    history.appendChild(userDiv);
+    input.value = "";
+    input.style.height = "auto";
+    history.scrollTop = history.scrollHeight;
+
+    // Add AI loading state
+    const aiDiv = document.createElement("div");
+    aiDiv.className = "chat-msg ai";
+    aiDiv.innerHTML = `<div class="avatar">${icon("sparkles", 16)}</div><div class="bubble typing">Mengetik...</div>`;
+    history.appendChild(aiDiv);
+    history.scrollTop = history.scrollHeight;
+
+    try {
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + (import.meta.env?.VITE_GEMINI_KEY || ""), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Kamu adalah Qodirs Marketing Coach, asisten profesional untuk tim sales laptop Agres.id. Fokus pada: Follow-up, Strategi Bisnis B2B/B2C, Perusahaan, Copywriting, dan Komunikasi Profesional. Gunakan gaya bahasa profesional namun suportif. User bertanya: ${msg}` }] }]
+        })
+      });
+      const data = await response.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, saya sedang tidak bisa berpikir jernih. Cek konfigurasi API Key di Vercel.";
+      aiDiv.querySelector(".bubble").textContent = text;
+    } catch (err) {
+      aiDiv.querySelector(".bubble").textContent = "Gagal terhubung ke AI. Pastikan VITE_GEMINI_KEY sudah disetel di environment variable.";
+    }
+    history.scrollTop = history.scrollHeight;
+  };
 }
 
 $("#profile").onclick = () => (location.hash = "pengaturan");
