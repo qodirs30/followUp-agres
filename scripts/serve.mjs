@@ -1,4 +1,6 @@
-// Dependency-free local preview. Only serve the public application files.
+// Only serve public application files and the two generated browser bundles.
+import { buildGlass, glassFiles } from './glass.mjs';
+await buildGlass();
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
@@ -23,7 +25,7 @@ http
       if (name === 'api/chat') return await chat(req,res);
       if (
         !["GET", "HEAD"].includes(req.method) ||
-        (!files.includes(name) &&
+        (!files.includes(name) && !glassFiles.includes(name) &&
           !/^assets\/(?:fonts\/)?[a-zA-Z0-9_.-]+\.(?:svg|png|woff2|txt)$/.test(
             name,
           ))
@@ -31,7 +33,7 @@ http
         res.writeHead(404).end();
         return;
       }
-      const content = await readFile(new URL("../" + name, import.meta.url));
+      const content = await readFile(new URL((glassFiles.includes(name) ? '../dist/' : '../') + name, import.meta.url));
       res
         .writeHead(200, {
           "Content-Type": mime[extname(name)],

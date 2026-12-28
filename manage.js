@@ -94,15 +94,9 @@ export function renderDatabase(ctx) {
   const { root, state, icon, esc } = ctx;
   const view = dbViews.get(root) || { query: "", status: "all" };
   dbViews.set(root, view);
-  root.innerHTML = `<div class="mg-page">${heading("MANAJEMEN CUSTOMER", "Database Customer", "Pelanggan yang sudah membeli, baik perorangan maupun perusahaan. Belum ada transaksi? Catat di Sales Projek.", `<button type="button" class="btn primary mg-add" data-add>${icon("plus", 17)} Tambah Customer</button>`)}
+  root.innerHTML = `<div class="mg-page">${heading("MANAJEMEN CUSTOMER", "Database Customer", "Pelanggan yang sudah membeli, baik perorangan maupun perusahaan. Belum ada transaksi? Catat di Sales Projek.", `<div class="glass-add mg-add"></div>`)}
     <section class="crm-overview" aria-label="Ringkasan CRM lokal"><div><small>Customer pembelian</small><strong>${state.customers.length}</strong></div><div><small>Hold kendala unit</small><strong>${state.customers.filter(c=>c.status==='issue_hold').length}</strong></div><a href="#projek"><small>Prospek B2B terbuka ↗</small><strong>${state.projects.filter(p=>!['menang','gagal'].includes(p.stage)).length}</strong></a></section>
-    <section class="panel mg-db"><div class="mg-tools"><label class="mg-search">${icon("search", 18)}<input type="search" aria-label="Cari customer" placeholder="Cari nama, perusahaan, nomor WA, atau tipe laptop..." value="${esc(view.query)}"></label>
-    <div class="mg-filters" aria-label="Filter status">${Object.entries({ all: "Semua", active: "Aktif", issue_hold: "Hold Kendala", done: "Selesai" })
-      .map(
-        ([key, label]) =>
-          `<button type="button" data-filter="${key}" aria-pressed="${view.status === key}">${label}</button>`,
-      )
-      .join("")}</div></div>
+    <section class="panel mg-db"><div class="mg-tools"><div class="glass-search"></div></div>
     <div class="mg-results-meta"><span>DAFTAR CUSTOMER</span><span class="mono" data-count aria-live="polite"></span></div><div data-list></div></section></div>`;
   const list = root.querySelector("[data-list]");
   function draw() {
@@ -156,10 +150,8 @@ export function renderDatabase(ctx) {
       .join("");
   }
   const page = root.querySelector(".mg-page");
-  page.querySelector("input").addEventListener("input", (e) => {
-    view.query = e.target.value;
-    draw();
-  });
+  const reset = ctx.glass.search(page.querySelector('.glass-search'), view, draw);
+  ctx.glass.addButton(page.querySelector('.glass-add'), 'Tambah Customer', icon, null, {'data-add':''});
   page.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
@@ -169,19 +161,7 @@ export function renderDatabase(ctx) {
         ctx,
         state.customers.find((c) => c.id === btn.dataset.customer),
       );
-    if (btn.hasAttribute("data-reset")) {
-      view.status = "all";
-      view.query = "";
-      page.querySelector("input").value = "";
-    } else if (btn.hasAttribute("data-filter"))
-      view.status = btn.dataset.filter;
-    else return;
-    page
-      .querySelectorAll("[data-filter]")
-      .forEach((b) =>
-        b.setAttribute("aria-pressed", b.dataset.filter === view.status),
-      );
-    draw();
+    if (btn.hasAttribute("data-reset")) reset();
   });
   draw();
 }
@@ -267,18 +247,9 @@ export function openCustomer(ctx, customer = null) {
   };
   if (customer)
     box.querySelector("[data-delete]").onclick = () => {
-      const dialog = ctx.modal(
-        "Hapus customer?",
-        `<div class="mg-form"><p class="mg-copy">Data <strong>${esc(c.name)}</strong> beserta seluruh riwayat follow-up akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.</p><div class="mg-actions"><button type="button" class="btn secondary" data-back>Batal</button><button type="button" class="btn mg-danger" data-confirm>Ya, hapus customer</button></div></div>`,
-      );
-      dialog.querySelector("[data-back]").onclick = () =>
-        openCustomer(ctx, customer);
-      dialog.querySelector("[data-confirm]").onclick = () =>
-        commit(
-          ctx,
-          { customers: state.customers.filter((old) => old.id !== c.id) },
-          "Customer dihapus.",
-        );
+      ctx.glass.confirmAction('Hapus customer?',
+        `Data ${c.name} dan seluruh riwayat follow-up akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.`,
+        'Hapus customer', () => commit(ctx, {customers: state.customers.filter(old => old.id !== c.id)}, 'Customer dihapus.'));
     };
 }
 
@@ -549,7 +520,7 @@ export function renderSettings(ctx) {
         (t, i) =>
           `<button type="button" data-template="${i}" class="mg-template"><span class="mg-index mono">${pad(i + 1)}</span><span class="mg-row-main"><strong>[${t.segment.toUpperCase()}] ${esc(t.title)}</strong><small>${esc(t.body)}</small></span><span class="mg-edit">Edit</span></button>`,
       )
-      .join("")}</div><button type="button" class="btn secondary" data-new>${icon("plus", 16)} Tambah template</button></section>
+      .join("")}</div><div class="glass-add template-add"></div></section>
     <section class="mg-card panel">${sectionTitle(ctx, "database", "Backup & Restore Data", "Simpan salinan data atau pindahkan ke perangkat lain.")}<p class="mg-local">Data tersimpan lokal di perangkat. <b>${backupText}</b></p><div class="mg-backup-actions"><button type="button" class="btn secondary" data-json>Export JSON</button><button type="button" class="btn secondary" data-import>Import JSON</button><button type="button" class="btn secondary" data-csv>Export CSV</button><input type="file" accept="application/json,.json" hidden></div></section></div>`;
   const profile = root.querySelector("[data-profile]");
   profile.onsubmit = (e) => {
@@ -575,7 +546,7 @@ export function renderSettings(ctx) {
       b.onclick = () =>
         editTemplate(ctx, state.templates[Number(b.dataset.template)]),
     );
-  root.querySelector("[data-new]").onclick = () => editTemplate(ctx);
+  ctx.glass.addButton(root.querySelector('.template-add'), 'Tambah template', ctx.icon, () => editTemplate(ctx), {'data-new':''});
   root.querySelector("[data-json]").onclick = () => {
     const { profile, templates, customers, selectedTemplate, lastBackupAt } = state;
     const nowISO = new Date().toISOString();
@@ -612,13 +583,9 @@ export function renderSettings(ctx) {
       const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
       const restored = parseBackup(raw);
       if (!fileInput.isConnected) return;
-      const box = ctx.modal(
-        "Pulihkan backup?",
-        `<div class="mg-form"><p class="mg-copy">Backup berisi <strong>${restored.customers.length} customer</strong> , <strong>${restored.projects.length} prospek projek</strong>, dan <strong>${restored.templates.length} template</strong>. Seluruh data saat ini, termasuk pipeline projek, akan diganti.</p><p class="mg-copy">Export JSON terlebih dahulu jika ingin menyimpan data saat ini.</p><div class="mg-actions"><button type="button" class="btn secondary" data-cancel>Batal</button><button type="button" class="btn primary" data-restore>Pulihkan backup</button></div></div>`,
-      );
-      box.querySelector("[data-cancel]").onclick = () => ctx.close();
-      box.querySelector("[data-restore]").onclick = () =>
-        commit(ctx, restored, "Backup berhasil dipulihkan.", true, true);
+      ctx.glass.confirmAction('Pulihkan backup?',
+        `Backup berisi ${restored.customers.length} customer, ${restored.projects.length} prospek dan ${restored.templates.length} template. Semua data sekarang akan diganti. Ekspor JSON dahulu jika ingin menyimpannya.`,
+        'Pulihkan backup', () => commit(ctx, restored, 'Backup berhasil dipulihkan.', true, true));
     } catch (error) {
       ctx.toast(
         error instanceof SyntaxError

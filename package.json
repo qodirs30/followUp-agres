@@ -9,5 +9,15 @@
     "test": "node --test tests/core.test.mjs tests/backup.test.mjs tests/ai.test.mjs",
     "build": "node scripts/build.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@zakisheriff/liquid-glass": "^5.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }

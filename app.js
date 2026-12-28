@@ -1,3 +1,4 @@
+import * as glass from './glass.js';
 import {
   today,
   clock,
@@ -116,6 +117,7 @@ sheet.addEventListener("close", () => {
 });
 
 const ctx = {
+  glass,
   state,
   root,
   save,
@@ -155,10 +157,6 @@ function dateStamp() {
 
 const illustration = `<svg class="folder-art" viewBox="0 0 184 96" fill="none" aria-hidden="true"><defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b3c8bb"/></pattern></defs><rect x="18" y="15" width="148" height="65" rx="30" fill="url(#dots)" opacity=".55"/><ellipse cx="92" cy="81" rx="42" ry="3" fill="#dfebe4"/><path d="M54 73V30a4 4 0 0 1 4-4h17l8 8h37a4 4 0 0 1 4 4v35" fill="#b4ddc4" stroke="#569d78" stroke-width="1.5"/><g transform="rotate(9 99 44)"><rect x="76" y="14" width="48" height="52" rx="4" fill="#eef8f1" stroke="#80b695" stroke-width="1.5"/></g><g transform="rotate(-7 84 47)"><rect x="61" y="22" width="48" height="50" rx="4" fill="white" stroke="#609b78" stroke-width="1.5"/><circle cx="72" cy="34" r="3.2" fill="#82b99a"/><path d="M66 42c0-7 12-7 12 0" fill="#82b99a"/><path d="M82 33h17m-17 6h10" stroke="#b4cebf" stroke-width="2.4" stroke-linecap="round"/></g><path d="M52 46a4 4 0 0 1 4-4h19l7 5h46a3 3 0 0 1 3 4l-5 23a5 5 0 0 1-5 4H59a5 5 0 0 1-5-4z" fill="#d9f1e2" stroke="#4d926c" stroke-width="1.6"/><path d="M88 60h14" stroke="#6ea782" stroke-width="2.5" stroke-linecap="round"/><path d="M141 24v8m-4-4h8M41 53v5m-2.5-2.5h5" stroke="#78ad8b" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-function metric(label, n, ico, theme, caption) {
-  return `<article class="metric panel"><div class="metric-top"><span class="tile-icon ${theme}">${icon(ico, 19)}</span><span>${label}</span></div><strong class="metric-value mono">${n}</strong><small>${caption}</small></article>`;
-}
-
 function card(c, done, day) {
   const delay = Math.round(
     (Date.parse(day) - Date.parse(c.nextFollowUpDate)) / 86400000,
@@ -168,6 +166,7 @@ function card(c, done, day) {
 }
 
 function renderToday() {
+  glass.clearPage();
   const { done, queue, day } = getDaily(state),
     target = state.profile.dailyTarget,
     pct = Math.min(100, Math.round((done.length * 100) / target)),
@@ -176,19 +175,19 @@ function renderToday() {
   lastStamp = day;
   const items = isDone ? done : queue;
   root.innerHTML = `<div class="date-row"><span>${icon("calendar-days", 15)} ${esc(dateStamp())}</span><i></i><span class="live-clock">${icon("clock-3", 14)} <time id="clock" class="mono">${esc(clock())} WIB</time></span></div>
-<section class="welcome"><div><h1>Halo, ${esc(state.profile.salesName)}<span class="green-dot">.</span></h1><p>Antrean follow-up retail dan korporasi hari ini.</p></div><button class="btn primary add-main" data-add>${icon("plus", 18)} Tambah Customer</button></section>
-<section class="stats" aria-label="Ringkasan hari ini"><article class="progress-panel"><div class="progress-heading">${icon("goal", 19)}<span>Target Harian</span><span class="percent mono">${pct}%</span></div><div class="progress-number"><strong class="mono">${done.length}</strong><span class="mono">/ ${esc(String(target))}</span><small>customer</small></div><div class="rail" role="progressbar" aria-label="Target harian tercapai" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></article>${metric("Dalam Antrean", queue.length, "inbox", "mint", "Menunggu follow-up")}${metric("Lewat Jadwal", queue.filter((c) => c.nextFollowUpDate < day).length, "history", "sand", "Perlu diprioritaskan")}</section>
+<section class="welcome"><div><h1>Halo, ${esc(state.profile.salesName)}<span class="green-dot">.</span></h1><p>Antrean follow-up retail dan korporasi hari ini.</p></div><div class="add-main glass-add"></div></section>
+<section class="stats" aria-label="Ringkasan hari ini"><article class="progress-panel"><div class="progress-heading">${icon("goal", 19)}<span>Target Harian</span><span class="percent mono">${pct}%</span></div><div class="progress-number"><strong class="mono">${done.length}</strong><span class="mono">/ ${esc(String(target))}</span><small>customer</small></div><div class="rail" role="progressbar" aria-label="Target harian tercapai" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></article><article id="waiting"></article><article id="overdue"></article></section>
 <div class="window-bar"><span class="window-badge"><i></i>Waktu Anjuran</span><span>Waktu ideal follow-up: <b class="mono">${sugTime()} WIB</b>.</span>${icon("info", 15)}</div>
 <section class="queue-section"><div class="queue-heading"><div class="queue-title"><span class="heading-icon">${icon("list-checks", 21)}</span><h2>Antrean Follow-up</h2></div><small class="subtext">Purnajual · B2C & B2B</small></div>
-<div class="queue-panel panel"><div class="queue-tabs" role="group" aria-label="Tampilkan antrean"><button data-view="queue" class="${isDone ? "" : "chosen"}" aria-pressed="${!isDone}">${icon("layers", 15)} Perlu dihubungi <b>${queue.length}</b></button><button data-view="done" class="${isDone ? "chosen" : ""}" aria-pressed="${isDone}">${icon("circle-check", 15)} Sudah di-WA <b>${done.length}</b></button></div>${reached || !items.length ? `<div class="empty-state">${illustration}<h3>${reached ? "Target hari ini tercapai!" : isDone ? "Belum ada follow-up tercatat" : "Belum ada antrean hari ini"}</h3><p>${reached ? "Sisa customer bisa dilanjutkan besok." : isDone ? "Customer yang sudah dikonfirmasi akan muncul di sini." : state.customers.length ? "Customer akan muncul di sini saat jadwal follow-up tiba." : "Tambahkan customer pertama Anda untuk mulai menjadwalkan follow-up."}</p>${reached && queue.length ? `<button class="btn secondary" id="continue">Lihat sisa antrean ${icon("arrow-right", 15)}</button>` : !isDone && !reached ? `<button class="btn secondary" data-add>${icon("plus", 16)} Tambah Customer</button>` : ""}</div>` : `<div class="cards">${items.map((c) => card(c, isDone, day)).join("")}</div>`}</div></section>`;
+<div class="queue-panel panel"><div class="queue-picker"></div>${reached || !items.length ? `<div class="empty-state">${illustration}<h3>${reached ? "Target hari ini tercapai!" : isDone ? "Belum ada follow-up tercatat" : "Belum ada antrean hari ini"}</h3><p>${reached ? "Sisa customer bisa dilanjutkan besok." : isDone ? "Customer yang sudah dikonfirmasi akan muncul di sini." : state.customers.length ? "Customer akan muncul di sini saat jadwal follow-up tiba." : "Tambahkan customer pertama Anda untuk mulai menjadwalkan follow-up."}</p>${reached && queue.length ? `<button class="btn secondary" id="continue">Lihat sisa antrean ${icon("arrow-right", 15)}</button>` : !isDone && !reached ? `<button class="btn secondary" data-add>${icon("plus", 16)} Tambah Customer</button>` : ""}</div>` : `<div class="cards">${items.map((c) => card(c, isDone, day)).join("")}</div>`}</div></section>`;
   root.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => openCustomer(ctx)));
-  root.querySelectorAll("[data-view]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        dailyView = b.dataset.view;
-        renderToday();
-      }),
-  );
+  glass.addButton($('.add-main'), 'Tambah Customer', icon, () => openCustomer(ctx), {'data-add': ''});
+  glass.metric($('#waiting'), 'Dalam Antrean', queue.length, icon('inbox',19), 'mint', 'Menunggu follow-up');
+  glass.metric($('#overdue'), 'Lewat Jadwal', queue.filter(c => c.nextFollowUpDate < day).length, icon('history',19), 'sand', 'Perlu diprioritaskan');
+  glass.queueTabs($('.queue-picker'), queue.length, done.length, isDone, index => {
+    dailyView = index ? 'done' : 'queue';
+    renderToday();
+  });
   root.querySelectorAll('[data-template-choice]').forEach(el=>el.onchange=()=>templateChoices.set(el.closest('[data-id]').dataset.id,el.value));
   if ($("#continue"))
     $("#continue").onclick = () => {
@@ -211,11 +210,7 @@ function renderToday() {
 }
 
 function preview(c) {
-  const s = modal(
-    "Preview pesan",
-    `<div class="recipient"><img src="./assets/whatsapp.png" alt="WhatsApp" width="24" height="24"> <div><b>${esc(c.name)}</b><small class="mono">+${esc(c.phone)}</small></div></div><div class="preview-text">${esc(renderTemplate(selected(c).body, c, state.profile))}</div><button class="btn primary wide" id="launch"><img src="./assets/whatsapp.png" alt="" width="20" height="20"> Kirim WA</button>`,
-  );
-  s.querySelector("#launch").onclick = () => launchWA(c);
+  glass.previewMessage(c.name, c.phone, renderTemplate(selected(c).body, c, state.profile), () => launchWA(c));
 }
 
 function launchWA(c) {
@@ -259,12 +254,8 @@ function confirmation(c) {
 function render() {
   const [id, name] = tab();
   document.title = `${name} · Agres FollowUp`;
-  $("#navigation").innerHTML = tabs
-    .map(
-      ([key, label, ico]) =>
-        `<a href="#${key}" ${id === key ? 'aria-current="page"' : ""}>${icon(ico, 17)}<span>${label}</span></a>`,
-    )
-    .join("");
+  if (id !== 'hari-ini') glass.clearPage();
+  glass.navigate(tabs, id, icon);
   $("#avatar").textContent = state.profile.salesName
     .trim()
     .slice(0, 1)
@@ -298,6 +289,7 @@ async function renderCoach(ctx) {
           <div class="bubble">Halo! Saya Qodirs AI Coach. Ada yang bisa saya bantu soal strategi bisnis, follow-up, atau bikin template pesan yang lebih profesional hari ini?</div>
         </div>
       </div>
+      <div id="quick-coach"></div>
       <form id="chat-form" class="chat-input-row">
         <textarea maxlength="4000" aria-label="Pertanyaan untuk AI Coach" aria-describedby="coach-hint" enterkeyhint="send" id="chat-input" placeholder="Tanya soal copywriting atau strategi closing..." rows="1" required></textarea>
         <button type="submit" class="btn primary icon-btn" id="send-btn" aria-label="Kirim pesan" title="Kirim pesan">${icon("send", 18)}</button>
@@ -309,6 +301,7 @@ async function renderCoach(ctx) {
   const form = root.querySelector("#chat-form");
   const input = root.querySelector("#chat-input");
   const history = root.querySelector("#chat-history");
+  glass.mobileCoach($('#quick-coach'), form, input, icon);
 
   input.oninput = () => {
     input.style.height = "auto";
@@ -423,6 +416,7 @@ async function renderCoach(ctx) {
     userDiv.append(userBubble);
     history.appendChild(userDiv);
     input.value = "";
+    input.dispatchEvent(new Event("input"));
     input.style.height = "auto";
     history.scrollTop = history.scrollHeight;
 

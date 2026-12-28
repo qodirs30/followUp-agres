@@ -9,5 +9,10 @@ if not defined NODE_BIN (
   pause
   exit /b 1
 )
+if not exist "node_modules\esbuild\package.json" (
+  echo Jalankan npm ci di folder aplikasi sebelum membuka preview pertama kali.
+  pause
+  exit /b 1
+)
 "%NODE_BIN%" scripts\serve.mjs
 if errorlevel 1 pause

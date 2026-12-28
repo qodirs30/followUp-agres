@@ -65,8 +65,8 @@ export function renderProject(ctx) {
   const { root, icon, esc } = ctx;
   const view = views.get(root) || { query: '', stage: '' };
   views.set(root, view);
-  root.innerHTML = `<div class="mg-page"><header class="mg-head"><div><div class="eyebrow">PENJUALAN B2B</div><h1 class="page-heading">Sales Projek</h1><p>Pantau peluang korporasi dari kontak pertama hingga keputusan akhir.</p></div><button type="button" class="btn primary" id="add-prospect">${icon('plus', 17)} Tambah Prospek</button></header>
-    <section class="panel mg-db"><div class="mg-tools"><label class="mg-search">${icon('search', 18)}<input type="search" aria-label="Cari prospek" placeholder="Cari perusahaan, PIC, atau catatan..." value="${esc(view.query)}"></label><select class="pj-filter" aria-label="Filter tahap"><option value="">Semua tahap</option>${stageOptions(view.stage)}</select></div>
+  root.innerHTML = `<div class="mg-page"><header class="mg-head"><div><div class="eyebrow">PENJUALAN B2B</div><h1 class="page-heading">Sales Projek</h1><p>Pantau peluang korporasi dari kontak pertama hingga keputusan akhir.</p></div><div class="glass-add"></div></header>
+    <section class="panel mg-db"><div class="mg-tools"><div class="glass-search"></div><select class="pj-filter" aria-label="Filter tahap"><option value="">Semua tahap</option>${stageOptions(view.stage)}</select></div>
     <div class="mg-results-meta"><span>DAFTAR PROSPEK</span><span class="mono" aria-live="polite" data-count></span></div><div data-list></div></section></div>`;
   const list = root.querySelector('[data-list]');
   const draw = () => {
@@ -87,8 +87,8 @@ export function renderProject(ctx) {
       else openProject(ctx, project, button.hasAttribute('data-schedule'));
     };
   };
-  root.querySelector('#add-prospect').onclick = () => openProject(ctx);
-  root.querySelector('input[type="search"]').oninput = e => { view.query = e.target.value; draw(); };
+  ctx.glass.addButton(root.querySelector('.glass-add'), 'Tambah Prospek', icon, () => openProject(ctx), {id:'add-prospect'});
+  ctx.glass.search(root.querySelector('.glass-search'), view, draw);
   root.querySelector('.pj-filter').onchange = e => { view.stage = e.target.value; draw(); };
   draw();
 }

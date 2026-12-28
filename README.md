@@ -1,10 +1,10 @@
 # Agres FollowUp
 
-Aplikasi kerja sales AGRES.ID Semarang untuk follow-up personal via WhatsApp. MVP ini menggunakan HTML, CSS dan JavaScript modules, tanpa dependensi runtime, login atau analytics. Hanya AI Coach menggunakan API server; database customer tetap lokal. Font, logo dan ikon dilayani dari aplikasi sendiri.
+Aplikasi kerja sales AGRES.ID Semarang untuk follow-up personal via WhatsApp. Modul JavaScript mengelola CRM lokal; `glass.jsx` memasang komponen React Liquid Glass untuk navigasi dan kontrol interaktif. React dan CSS dibundel lokal dengan esbuild, tanpa CDN atau Next.js. AI Coach dan perapian template menggunakan API server.
 
 ## Jalankan
 
-Di Windows, klik dua kali **`Jalankan Agres FollowUp.cmd`**, lalu buka alamat yang tercetak di jendela terminal. Biarkan jendela itu terbuka selama memakai preview lokal.
+Gunakan Node.js 20 atau lebih baru. Jalankan `npm ci` setelah mengunduh proyek atau memperbarui `package-lock.json`. Di Windows, klik dua kali **`Jalankan Agres FollowUp.cmd`**, lalu buka alamat yang tercetak di jendela terminal. Biarkan jendela itu terbuka selama memakai preview lokal.
 
 Alternatif melalui terminal dengan Node.js 20 atau lebih baru, dari folder proyek:
 
@@ -12,7 +12,7 @@ Alternatif melalui terminal dengan Node.js 20 atau lebih baru, dari folder proye
 npm run dev
 ```
 
-Buka **http://localhost:4173**. Tidak perlu `npm install`. Port dapat diatur melalui variabel `PORT`. Gunakan server HTTP, bukan klik ganda `index.html`.
+Buka **http://localhost:4173**. Port dapat diatur melalui variabel `PORT`. Gunakan server HTTP, bukan klik ganda `index.html`. Mulai ulang server setelah mengubah `glass.jsx` atau `glass-theme.css` untuk membangun ulang bundel.
 
 ## AI Coach: konfigurasi Google AI Studio
 
@@ -34,7 +34,7 @@ Buka **http://localhost:4173**. Tidak perlu `npm install`. Port dapat diatur mel
 
 **Sales Projek** adalah pipeline sebelum penjualan: catat perusahaan, PIC, tahap penawaran dan tanggal tindak lanjut tanpa membuat transaksi fiktif. **Database Customer** hanya untuk pembelian yang sudah terjadi, termasuk pembelian perusahaan. Hanya customer pembelian yang masuk antrean purnajual Hari Ini. Menutup projek sebagai menang tidak otomatis membuat transaksi; masukkan pembelian setelah detail produk dan tanggal benar-benar diketahui. Data lama tidak dipindahkan berdasarkan segmen saja. Backup JSON mencakup kedua daftar; CSV customer tetap khusus pembelian.
 
-Di **AI Coach**, tekan **Enter** untuk mengirim atau **Ctrl+Shift+Enter** untuk menambahkan baris tanpa mengirim.
+Di **AI Coach**, tekan **Enter** untuk mengirim atau **Ctrl+Shift+Enter** untuk menambahkan baris tanpa mengirim. Pada layar kecil tekan **+** untuk membuka editor multibaris.
 
 Di **Pengaturan → Template Pesan**, tulis draf lalu tekan **Rapikan dengan AI**. Usulan ditampilkan terpisah; hanya **Gunakan usulan** yang mengubah isi editor dan hanya **Simpan template** yang menyimpan perubahan. Mode ini mengirim draf serta segmen, bukan database pelanggan. Saat offline, template tetap dapat diedit manual.
 

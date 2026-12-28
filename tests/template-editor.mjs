@@ -20,4 +20,21 @@ try {
   response='Halo {nama}, bagaimana kondisi unit Anda?'; await page.click('[data-polish]'); await page.click('[data-apply]');assert.equal(await body.inputValue(),response);
   await page.click('#sheet [type=submit]');await page.reload();await page.getByText('Cek unit',{exact:false}).first().waitFor();
   console.log('PASS: template AI preview, discard, variable guard, apply, save and reload.');
+  await page.unroute('**/api/chat');
+  const messages=[];
+  await page.route('**/api/chat', async route=>{
+    messages.push(route.request().postDataJSON().message);
+    await route.fulfill({json:{text:'**Berhasil**'}});
+  });
+  await page.getByRole('tab',{name:'AI Coach'}).click();
+  const quick=page.locator('#quick-coach input');
+  await quick.fill('Halo'); await quick.press('Enter');
+  await page.locator('.bubble strong').waitFor();
+  assert.equal(await quick.inputValue(),'');
+  await quick.fill('Satu'); await quick.press('Control+Shift+Enter');
+  assert.equal(await page.locator('#chat-input').inputValue(),'Satu\n');
+  await page.keyboard.type('Dua'); await page.keyboard.press('Enter');
+  await page.locator('.bubble strong').nth(1).waitFor();
+  assert.deepEqual(messages,['Halo','Satu\nDua']);
+  console.log('PASS: mobile agent bar, multiline handoff and send.');
 } finally {await browser.close();}
